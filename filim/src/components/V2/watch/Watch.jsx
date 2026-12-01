@@ -80,7 +80,7 @@ export const WatchHero = ({ films }) => {
               {film.edition ? ` · ${film.edition}` : ''}
             </Laurel>
           )}
-          <h1 className='mt-5 font-display text-[44px] font-semibold uppercase leading-[0.95] tracking-[0.06em] text-white sm:text-[64px] lg:text-[84px]'>
+          <h1 className='mt-5 font-display text-[38px] font-semibold uppercase leading-[0.98] tracking-[0.04em] text-white sm:text-[56px] lg:text-[72px]'>
             {film.title}
           </h1>
           {film.by && <p className='mt-4 font-body text-[16px] text-white/70'>by {film.by}</p>}

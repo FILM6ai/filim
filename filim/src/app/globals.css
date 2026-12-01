@@ -301,4 +301,7 @@ h1,h2,h3,h4,h5,h6{
 .v2-article .listen-bar button[aria-label^="Reading speed"],
 .v2-article .listen-bar button[aria-label^="Voice"] { color: #fff; border-color: rgba(255, 255, 255, 0.2); }
 .v2-article .ql-editor { font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif; }
-.v2-article .ql-editor h1, .v2-article .ql-editor h2, .v2-article .ql-editor h3 { font-family: var(--font-syne), var(--font-inter), sans-serif; }
+.v2-article .ql-editor h1, .v2-article .ql-editor h2, .v2-article .ql-editor h3 { font-family: var(--font-display), var(--font-inter), sans-serif; font-stretch: 125%; }
+
+/* V2 headings: Archivo at its Expanded width (see layout.js). */
+.font-display { font-stretch: 125%; }

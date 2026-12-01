@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono, Syne, Inter } from 'next/font/google';
+import { Geist, Geist_Mono, Archivo, Inter } from 'next/font/google';
 import './globals.css';
 import FooterV2 from '@/components/V2/FooterV2';
 import NavbarV2 from '@/components/V2/NavbarV2';
@@ -24,8 +24,10 @@ const geistSans = Geist({
   subsets: ['latin'],
 });
 
-// FILM6 V2 type: Syne for headings, Inter for text.
-const syne = Syne({ variable: '--font-syne', subsets: ['latin'], weight: ['400', '500', '600', '700', '800'] });
+// FILM6 V2 type: Archivo Expanded for headings (Francois picked it over Syne,
+// 1 Dec - Syne's squashed "g"), Inter for text. Archivo is a variable font;
+// the width axis is set to 125% (Expanded) on .font-display in globals.css.
+const display = Archivo({ variable: '--font-display', subsets: ['latin'], axes: ['wdth'] });
 const inter = Inter({ variable: '--font-inter', subsets: ['latin'] });
 
 const geistMono = Geist_Mono({
@@ -59,7 +61,7 @@ export default function RootLayout({ children }) {
       </head>
       <body
         suppressHydrationWarning
-        className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${inter.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${inter.variable} antialiased`}
       >
         <NavbarV2 />
         {children}

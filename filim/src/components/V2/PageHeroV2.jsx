@@ -29,7 +29,7 @@ const PageHeroV2 = ({ eyebrow, title, description, media, alt = '', children }) 
       <Container className='relative w-full pt-36 pb-14 lg:pb-20'>
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         {title && (
-          <h1 className='mt-5 max-w-[16ch] font-display text-[42px] font-semibold leading-[1] text-white sm:text-[60px] lg:text-[76px]'>
+          <h1 className='mt-5 max-w-[17ch] font-display text-[36px] font-semibold leading-[1.04] text-white sm:text-[52px] lg:text-[66px]'>
             {title}
           </h1>
         )}

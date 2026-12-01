@@ -3,7 +3,7 @@
 import Link from 'next/link';
 
 // Shared pieces of the FILM6 V2 look (Dec 2026), benchmark filmsai.com:
-// near-black canvas, framed panels, Syne headings, one ice-blue accent.
+// near-black canvas, framed panels, Archivo Expanded headings, one ice-blue accent.
 
 export const Container = ({ children, className = '' }) => (
   <div className={`mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12 ${className}`}>{children}</div>
@@ -45,7 +45,7 @@ export const SectionTitle = ({ eyebrow, title, sub, align = 'left', className = 
   <div className={`${align === 'center' ? 'mx-auto text-center items-center' : ''} flex flex-col max-w-[760px] ${className}`}>
     {eyebrow && <Eyebrow className={align === 'center' ? 'justify-center' : ''}>{eyebrow}</Eyebrow>}
     {title && (
-      <h2 className='mt-4 font-display text-[34px] leading-[1.05] font-semibold text-white sm:text-[44px] lg:text-[52px]'>
+      <h2 className='mt-4 font-display text-[30px] leading-[1.1] font-semibold text-white sm:text-[38px] lg:text-[46px]'>
         {title}
       </h2>
     )}

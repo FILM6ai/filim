@@ -9,7 +9,7 @@ export default {
     extend: {
       // FILM6 V2 (Dec 2026): dark, framed, modern - benchmark filmsai.com.
       fontFamily: {
-        display: ['var(--font-syne)', 'var(--font-inter)', 'sans-serif'],
+        display: ['var(--font-display)', 'var(--font-inter)', 'sans-serif'],
         body: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {

@@ -38,7 +38,7 @@ const isVideoUrl = (url) => /\/video\/upload\/|\.(mp4|webm|mov)(\?|$)/i.test(Str
 
 /* ---------------------------------------------------------------- hero -- */
 
-// Full-screen header, the header video playing behind a big Syne headline,
+// Full-screen header, the header video playing behind a big Archivo Expanded headline,
 // with the two things V2 is about: watching, and presenting your film.
 // Header texts and the Featured box come from New design texts (admin); the
 // box falls back to the Home > Videos section when its own fields are empty.
@@ -76,7 +76,7 @@ export const HeroV2 = ({ hero = {}, featured: fromVideos, onPlay }) => {
         <div className='grid items-end gap-12 lg:grid-cols-[1.25fr_.75fr]'>
           <div>
             <Eyebrow>{t('heroEyebrow', 'AI film studio')}</Eyebrow>
-            <h1 className='mt-6 max-w-[14ch] font-display text-[46px] font-semibold leading-[0.98] text-white sm:text-[68px] lg:text-[88px]'>
+            <h1 className='mt-6 max-w-[15ch] font-display text-[38px] font-semibold leading-[1] text-white sm:text-[58px] lg:text-[72px]'>
               {hero.title || 'Next-Gen Studio Powered by AI'}
             </h1>
             {hero.description && (
@@ -167,7 +167,7 @@ export const PresentFilmBand = () => {
         <div className='relative grid items-center gap-10 lg:grid-cols-[1.4fr_.6fr]'>
           <div>
             <Eyebrow>{t('presentEyebrow', 'Creator space')}</Eyebrow>
-            <h2 className='mt-5 font-display text-[40px] font-bold leading-[1] text-white sm:text-[58px] lg:text-[72px]'>
+            <h2 className='mt-5 font-display text-[36px] font-bold leading-[1.02] text-white sm:text-[52px] lg:text-[64px]'>
               {t('presentTitle', 'Present your')}{' '}
               <span className='text-ice drop-shadow-[0_0_24px_rgba(105,189,233,0.45)]'>{t('presentTitleAccent', 'film.')}</span>
             </h2>

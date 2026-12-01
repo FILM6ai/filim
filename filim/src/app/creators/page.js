@@ -28,7 +28,7 @@ export default function CreatorsPage() {
         <div className='pointer-events-none absolute -left-40 top-10 h-[420px] w-[420px] rounded-full bg-ice/15 blur-[120px]' />
         <Container className='relative'>
           <Eyebrow>{t('eyebrow', 'Creator space')}</Eyebrow>
-          <h1 className='mt-6 max-w-[16ch] font-display text-[46px] font-bold leading-[0.98] sm:text-[68px] lg:text-[84px]'>
+          <h1 className='mt-6 max-w-[16ch] font-display text-[40px] font-bold leading-[1] sm:text-[60px] lg:text-[74px]'>
             {t('title', 'Present your')} <span className='text-ice'>{t('titleAccent', 'film.')}</span>
           </h1>
           <p className='mt-6 max-w-[54ch] whitespace-pre-line font-body text-[17px] leading-[1.7] text-white/70'>
