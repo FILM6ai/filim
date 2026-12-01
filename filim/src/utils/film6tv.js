@@ -34,10 +34,10 @@ export const isPlayable = (film, bunnyLibraryId) =>
 
 // Bunny generates a thumbnail for every video, so a film hosted there needs no
 // separate poster upload unless one is wanted.
-export const filmPoster = (film, bunnyLibraryId) => {
+export const filmPoster = (film, bunnyLibraryId, cdnHost = "") => {
   if (film?.poster) return film.poster;
   if (film?.provider === "bunny" && bunnyLibraryId && film.bunnyVideoId) {
-    return `https://vz-${bunnyLibraryId}.b-cdn.net/${film.bunnyVideoId}/thumbnail.jpg`;
+    return `https://${cdnHost || `vz-${bunnyLibraryId}.b-cdn.net`}/${film.bunnyVideoId}/thumbnail.jpg`;
   }
   // YouTube's still is derivable from the id already stored in the embed URL.
   const match = String(film?.youtubeUrl || "").match(
@@ -75,11 +75,13 @@ export const groupByCategory = (films, rowOrder = []) => {
 // YouTube has no public equivalent, so those films stay still. That asymmetry is
 // worth knowing: it is a concrete reason to move a catalogue onto Bunny beyond
 // ownership.
-export const filmPreview = (film, bunnyLibraryId) => {
+export const filmPreview = (film, bunnyLibraryId, cdnHost = "") => {
   if (film?.provider !== "bunny" || !bunnyLibraryId || !film.bunnyVideoId) {
     return "";
   }
-  return `https://vz-${bunnyLibraryId}.b-cdn.net/${film.bunnyVideoId}/preview.webp`;
+  // The library's own CDN host (saved in the panel); the vz-<id> form is only a
+  // fallback and is wrong for most libraries.
+  return `https://${cdnHost || `vz-${bunnyLibraryId}.b-cdn.net`}/${film.bunnyVideoId}/preview.webp`;
 };
 
 // The films shown full width at the top of the page. Falls back to the newest
