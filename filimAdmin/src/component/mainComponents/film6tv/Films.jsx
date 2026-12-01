@@ -6,6 +6,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { BACKEND_URL } from "@/utils/backend";
 import { uploadToCloudinary } from "@/utils/cloudinaryUpload";
+import Catalogue from "./Catalogue";
 
 // The FILM6 TV catalogue editor.
 //
@@ -341,62 +342,15 @@ const Films = () => {
             </div>
           </div>
 
-          <div className="mt-8">
-            <h2 className="text-black font-semibold mb-3">
-              CATALOGUE ({films.length})
-            </h2>
-
-            {films.length === 0 ? (
-              <p className="text-gray-500">No films yet.</p>
-            ) : (
-              <div className="flex flex-col gap-3">
-                {films.map((film) => (
-                  <div
-                    key={film._id}
-                    className="border p-3 flex flex-wrap items-center gap-4"
-                  >
-                    <div className="flex-1 min-w-[200px]">
-                      <p className="text-black font-medium">
-                        {film.title}{" "}
-                        {!film.published && (
-                          <span className="text-xs text-white bg-gray-500 px-2 py-0.5 ml-2">
-                            HIDDEN
-                          </span>
-                        )}
-                      </p>
-                      <p className="text-xs text-gray-600 mt-1">
-                        {[film.category, film.director, film.duration,
-                          film.provider === "bunny" ? "Bunny" : "YouTube"]
-                          .filter(Boolean)
-                          .join("  ·  ")}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => togglePublished(film)}
-                      className="border border-black px-3 py-1 text-sm"
-                    >
-                      {film.published ? "Hide" : "Show"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => startEdit(film)}
-                      className="border border-black px-3 py-1 text-sm"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(film)}
-                      className="bg-red-500 text-white px-3 py-1 text-sm"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <Catalogue
+            films={films}
+            settings={settings}
+            base={base}
+            containerId={containerId}
+            onEdit={startEdit}
+            onDelete={handleDelete}
+            reload={load}
+          />
         </>
       )}
     </div>
