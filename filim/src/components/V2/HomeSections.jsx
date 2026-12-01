@@ -15,6 +15,22 @@ const youtubeId = (url) => {
   return m ? m[1] : '';
 };
 
+// Bunny Stream links, as Bunny gives them ("Video play URL"
+// player.mediadelivery.net/play/<library>/<id>, or the embed link
+// iframe.mediadelivery.net/embed/<library>/<id>): played inside the page with
+// Bunny's own player instead of opening Bunny's site.
+const bunnyEmbed = (url, autoplay = true) => {
+  const m = String(url || '').match(/(?:player|iframe)\.mediadelivery\.net\/(?:play|embed)\/(\d+)\/([0-9a-f-]{36})/i);
+  return m ? `https://iframe.mediadelivery.net/embed/${m[1]}/${m[2]}?autoplay=${autoplay}&preload=true&responsive=true` : '';
+};
+
+// Something we can play in the page: YouTube or Bunny.
+const embedSrc = (url, autoplay = true) => {
+  const id = youtubeId(url);
+  if (id) return `https://www.youtube.com/embed/${id}?${autoplay ? 'autoplay=1&' : ''}rel=0`;
+  return bunnyEmbed(url, autoplay);
+};
+
 const lastOf = (value) => (Array.isArray(value) ? value.filter(Boolean).at(-1) : value) || '';
 const firstOf = (value) => (Array.isArray(value) ? value.filter(Boolean)[0] : value) || '';
 
@@ -31,7 +47,7 @@ export const HeroV2 = ({ hero = {}, featured: fromVideos, onPlay }) => {
   const media = firstOf(hero.bgImage);
   const button2 = t('heroButton2Text', 'Our productions');
   const boxLink = t('featuredLink', fromVideos?.youtubeUrl || '');
-  const boxIsVideo = Boolean(youtubeId(boxLink));
+  const boxIsVideo = Boolean(embedSrc(boxLink));
   const featured =
     t('featuredShow', 'yes') !== 'no'
       ? {
@@ -285,8 +301,9 @@ export const FeatureSplit = ({ eyebrow, data, reverse = false }) => {
 export const FeatureVideo = ({ data, eyebrow = 'Production' }) => {
   const [playing, setPlaying] = useState(false);
   const id = youtubeId(data?.youtubeUrl);
+  const bunny = id ? '' : bunnyEmbed(data?.youtubeUrl, false);
   const mp4 = lastOf(data?.videoUrls);
-  if (!id && !mp4) return null;
+  if (!id && !bunny && !mp4) return null;
 
   return (
     <section className='bg-ink py-10 lg:py-14'>
@@ -312,6 +329,14 @@ export const FeatureVideo = ({ data, eyebrow = 'Production' }) => {
                 </span>
               </button>
             )
+          ) : bunny ? (
+            <iframe
+              className='absolute inset-0 h-full w-full'
+              src={bunny}
+              title={data.title || 'Video'}
+              allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
+              allowFullScreen
+            />
           ) : (
             <video src={mp4} controls playsInline className='absolute inset-0 h-full w-full object-cover' />
           )}
@@ -403,14 +428,14 @@ export const BannerV2 = ({ data }) => {
 
 // Full-screen player for the hero's "Featured" card.
 export const PlayerOverlay = ({ youtubeUrl, onClose }) => {
-  const id = youtubeId(youtubeUrl);
+  const src = embedSrc(youtubeUrl);
   const ref = useRef(null);
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  if (!id) return null;
+  if (!src) return null;
   return (
     <div ref={ref} className='fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4' onClick={(e) => e.target === ref.current && onClose()}>
       <button type='button' onClick={onClose} className='absolute right-5 top-5 font-body text-[13px] uppercase tracking-[0.2em] text-white/70 hover:text-white'>
@@ -419,7 +444,7 @@ export const PlayerOverlay = ({ youtubeUrl, onClose }) => {
       <div className='aspect-video w-full max-w-[1200px] overflow-hidden rounded-2xl border border-white/10'>
         <iframe
           className='h-full w-full'
-          src={`https://www.youtube.com/embed/${id}?autoplay=1&rel=0`}
+          src={src}
           title='FILM6'
           allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
           allowFullScreen

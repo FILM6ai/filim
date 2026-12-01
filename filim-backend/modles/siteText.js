@@ -39,7 +39,7 @@ export const SITE_TEXT_FIELDS = [
             "YouTube link or page link",
             "",
             "text",
-            "A YouTube link plays in the page. Any other link (e.g. /production) opens it. Empty = the Home > Videos video.",
+            "A YouTube or Bunny link (the Bunny \"Video play URL\") plays in the page. Any other link (e.g. /production) opens it. Empty = the Home > Videos video.",
           ),
         ],
       },
