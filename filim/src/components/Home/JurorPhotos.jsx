@@ -107,7 +107,7 @@ const JurorPhotos = ({ mainTitle, items }) => {
                 </p>
                 {href && (
                   <span className="text-sm mt-2 font-body font-semibold text-ice">
-                    Read their profile →
+                    Read more →
                   </span>
                 )}
               </div>
