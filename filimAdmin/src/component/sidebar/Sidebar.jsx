@@ -80,6 +80,11 @@ const menuItems = [
         link: '/terms',
         icon: <FaHome size={16} className='mr-2' />,
       },
+      {
+        label: 'New design texts',
+        link: '/texts',
+        icon: <FaHome size={16} className='mr-2' />,
+      },
     ],
   },
   {
