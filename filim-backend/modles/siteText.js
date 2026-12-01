@@ -91,7 +91,7 @@ export const SITE_TEXT_FIELDS = [
       {
         title: "Header",
         fields: [
-          f("eyebrow", "Small line above the title", "Creator space · opening soon"),
+          f("eyebrow", "Small line above the title", "Creator space"),
           f("title", "Title (white part)", "Present your"),
           f("titleAccent", "Title (blue part)", "film."),
           f(
@@ -100,10 +100,10 @@ export const SITE_TEXT_FIELDS = [
             "The FILM6 Creator Space is where AI filmmakers present their films to join the FILM6 streaming catalogue. Selected films are shown on FILM6 and open the door to our opportunities for creators.",
             "textarea",
           ),
-          f("button1Text", "Button 1 text", "Present your film"),
-          f("button1Link", "Button 1 link", "/contact"),
-          f("button2Text", "Button 2 text", "", "text", "Leave empty to hide the button."),
-          f("button2Link", "Button 2 link", ""),
+          f("button1Text", "Button 1 text", "Present your film", "text", "Logged-in creators see \"Go to my space\" instead of both buttons."),
+          f("button1Link", "Button 1 link", "/creators/join"),
+          f("button2Text", "Button 2 text", "Log in", "text", "Leave empty to hide the button."),
+          f("button2Link", "Button 2 link", "/creators/login"),
         ],
       },
       {
