@@ -10,8 +10,10 @@ const nextConfig = {
         headers: [
           {
             key: "Content-Security-Policy",
+            // Players allowed inside film6.ai pages: YouTube, Bunny Stream
+            // (Watch + any Bunny link pasted in the admin) and Vimeo.
             value:
-              "frame-src 'self' https://www.youtube.com https://youtube.com;",
+              "frame-src 'self' https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://iframe.mediadelivery.net https://player.mediadelivery.net https://player.vimeo.com;",
           },
         ],
       },
