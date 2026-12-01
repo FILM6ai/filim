@@ -69,7 +69,7 @@ const ORIGINALS_ROW = 'FILM6 Originals';
 
 export const loadCatalog = async () => {
   const [filmsRes, settingsRes, waimfRes, homeRes] = await Promise.allSettled([
-    axios.get(`${API_BASE_URL}/film6tv/getfilms`),
+    axios.get(`${API_BASE_URL}/film6tv/getfilms?all=1`),
     axios.get(`${API_BASE_URL}/film6tv/settings`),
     axios.get(WAIMF_API),
     axios.get(`${API_BASE_URL}/home/gethome`),
@@ -79,9 +79,17 @@ export const loadCatalog = async () => {
   const libraryId = settings.bunnyLibraryId || '';
   const cdnHost = settings.bunnyCdnHost || '';
 
+  const allPanel = filmsRes.status === 'fulfilled' ? filmsRes.value.data?.films || [] : [];
+  // Films set to hidden in the panel. A hidden film that is also a WAIMF
+  // winner hides the winner too, or it would come back from the festival list.
+  const hiddenKeys = allPanel.filter((f) => f.published === false).map((f) => titleKey(f.title)).filter((k) => k.length >= 3);
+  const isHidden = (title) => {
+    const k = titleKey(title);
+    return hiddenKeys.some((h) => k === h || k.startsWith(h));
+  };
   const panelFilms =
     filmsRes.status === 'fulfilled'
-      ? (filmsRes.value.data?.films || [])
+      ? allPanel
           .filter((f) => f.published !== false)
           .map((f) => ({ ...normalise(f, 'film6tv', libraryId, cdnHost), panelFeatured: Boolean(f.featured) }))
       : [];
@@ -90,7 +98,7 @@ export const loadCatalog = async () => {
   // few awards lead the header until films are featured from the panel.
   const waimf = waimfRes.status === 'fulfilled' ? waimfRes.value.data?.waimf?.[0] : null;
   const winners = (waimf?.filmmakers?.items || [])
-    .filter((w) => w?.film && w?.youtubeUrl)
+    .filter((w) => w?.film && w?.youtubeUrl && !isHidden(w.film))
     .map((w, i) =>
       normalise(
         {
