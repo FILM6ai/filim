@@ -270,3 +270,10 @@ h1,h2,h3,h4,h5,h6{
 .blog-content .ql-align-justify {
   text-align: justify;
 }
+/* FILM6 V2 (Dec 2026): the scrolling word band on the landing page. */
+@keyframes v2-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.v2-marquee { animation: v2-marquee 45s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .v2-marquee { animation: none; } }
