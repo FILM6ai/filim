@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 // White since 23 Nov: on the festival page it now sits between the (black)
 // Festival Awards and the (black) Jury, so the sections alternate - Francois.
-const Glossary = ({ mainTitle, subtitle, items }) => {
+// `dark` (FILM6 V2): the panel-grey band of the new dark design.
+const Glossary = ({ mainTitle, subtitle, items, dark = false }) => {
     const [openIndex, setOpenIndex] = useState(null);
 
     if (!items || items.length === 0) return null;
@@ -14,7 +15,7 @@ const Glossary = ({ mainTitle, subtitle, items }) => {
     };
 
     return (
-        <div className="w-full bg-white py-20 px-4 lg:px-20">
+        <div className={`w-full py-20 px-4 lg:px-20 ${dark ? "bg-panel" : "bg-white"}`}>
             {/* {subtitle && (
                 <p className="text-center text-[#c9a84c] tracking-[0.3em] text-sm uppercase mb-3">
                     {subtitle}
@@ -27,7 +28,7 @@ const Glossary = ({ mainTitle, subtitle, items }) => {
                 </div>
             )} */}
             {mainTitle && (
-                <h2 className="text-center text-black text-4xl md:text-5xl font-serif mb-14">
+                <h2 className={`text-center text-4xl md:text-5xl mb-14 ${dark ? "text-white font-display font-semibold" : "text-black font-serif"}`}>
                     {mainTitle}
                 </h2>
             )}
@@ -36,7 +37,7 @@ const Glossary = ({ mainTitle, subtitle, items }) => {
                 {items.map((item, index) => (
                     <div
                         key={index}
-                        className="border-b border-gray-200"
+                        className={`border-b ${dark ? "border-white/10" : "border-gray-200"}`}
                     >
                         <button
                             type="button"
@@ -44,14 +45,14 @@ const Glossary = ({ mainTitle, subtitle, items }) => {
                             className="w-full flex items-center justify-between py-5 text-left group"
                         >
                             <div className="flex items-center gap-6">
-                                <span className="text-[#0e88b3] text-sm font-semibold w-8 shrink-0">
+                                <span className={`text-sm font-semibold w-8 shrink-0 ${dark ? "text-ice" : "text-[#0e88b3]"}`}>
                                     {String(index + 1).padStart(2, "0")}
                                 </span>
-                                <span className="text-black text-lg font-semibold group-hover:text-[#0e88b3] transition-colors">
+                                <span className={`text-lg font-semibold transition-colors ${dark ? "text-white font-body group-hover:text-ice" : "text-black group-hover:text-[#0e88b3]"}`}>
                                     {item.term}
                                 </span>
                             </div>
-                            <span className="text-[#0e88b3] text-2xl font-light ml-4 shrink-0">
+                            <span className={`text-2xl font-light ml-4 shrink-0 ${dark ? "text-ice" : "text-[#0e88b3]"}`}>
                                 {openIndex === index ? "−" : "+"}
                             </span>
                         </button>
@@ -65,7 +66,7 @@ const Glossary = ({ mainTitle, subtitle, items }) => {
                                     transition={{ duration: 0.3 }}
                                     className="overflow-hidden"
                                 >
-                                    <p className="text-gray-600 pl-14 pb-6 leading-relaxed">
+                                    <p className={`pl-14 pb-6 leading-relaxed whitespace-pre-line ${dark ? "text-white/65 font-body" : "text-gray-600"}`}>
                                         {item.definition}
                                     </p>
                                 </motion.div>

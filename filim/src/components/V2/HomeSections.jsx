@@ -134,6 +134,77 @@ export const PresentFilmBand = () => (
   </section>
 );
 
+/* --------------------------------------------------------------- popup -- */
+
+// Some panel sections have a "Learn More" popup (heading, text, button) set
+// in the panel instead of a link - the festival page uses them for the
+// schedule, the selection process and the awards.
+export const hasPopup = (popup) =>
+  Boolean(popup && ['heading', 'title', 'description', 'content', 'image', 'youtubeUrl'].some((k) => String(popup[k] || '').trim()));
+
+export const InfoModal = ({ popup, fallbackTitle, onClose }) => {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [onClose]);
+  const id = youtubeId(popup.youtubeUrl);
+  const text = popup.description || popup.content || '';
+  return (
+    <div className='fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm' onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className='relative max-h-[88vh] w-full max-w-[640px] overflow-y-auto rounded-[24px] border border-white/10 bg-panel p-8 sm:p-10'>
+        <button type='button' onClick={onClose} aria-label='Close' className='absolute right-5 top-5 font-body text-[20px] text-white/60 hover:text-white'>
+          ✕
+        </button>
+        {(popup.tagline || popup.subtitle) && <Eyebrow>{popup.tagline || popup.subtitle}</Eyebrow>}
+        <h3 className='mt-4 font-display text-[28px] font-semibold leading-tight text-white sm:text-[34px]'>
+          {popup.heading || popup.title || fallbackTitle}
+        </h3>
+        {popup.image && <img src={popup.image} alt='' className='mt-6 w-full rounded-[16px] border border-white/10' />}
+        {id && (
+          <div className='mt-6 aspect-video overflow-hidden rounded-[16px] border border-white/10'>
+            <iframe className='h-full w-full' src={`https://www.youtube.com/embed/${id}?rel=0`} title={popup.heading || 'Video'} allow='encrypted-media; picture-in-picture; fullscreen' allowFullScreen />
+          </div>
+        )}
+        {text && <p className='mt-6 whitespace-pre-line font-body text-[15px] leading-[1.75] text-white/75'>{text}</p>}
+        {popup.buttonText && popup.buttonLink && (
+          <div className='mt-8'>
+            <Button href={popup.buttonLink}>
+              {popup.buttonText} <ArrowIcon />
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// The section's button: opens the popup when one is set, otherwise links.
+const SectionButton = ({ data, variant = 'secondary' }) => {
+  const [open, setOpen] = useState(false);
+  if (!data?.button) return null;
+  if (hasPopup(data.popup)) {
+    return (
+      <>
+        <Button onClick={() => setOpen(true)} variant={variant}>
+          {data.button} <ArrowIcon />
+        </Button>
+        {open && <InfoModal popup={data.popup} fallbackTitle={data.title} onClose={() => setOpen(false)} />}
+      </>
+    );
+  }
+  if (!data.link) return null;
+  return (
+    <Button href={data.link} variant={variant}>
+      {data.button} <ArrowIcon />
+    </Button>
+  );
+};
+
 /* ------------------------------------------------------------ features -- */
 
 // One panel section (Creativity in Motion, A New Era of Cinema...) as a clean
@@ -157,11 +228,9 @@ export const FeatureSplit = ({ eyebrow, data, reverse = false }) => {
           </div>
           <div>
             <SectionTitle eyebrow={eyebrow} title={String(data.title).trim()} sub={shorten(data.description)} />
-            {data.button && data.link && (
+            {data.button && (data.link || hasPopup(data.popup)) && (
               <div className='mt-8'>
-                <Button href={data.link} variant='secondary'>
-                  {data.button} <ArrowIcon />
-                </Button>
+                <SectionButton data={data} />
               </div>
             )}
           </div>
@@ -280,11 +349,9 @@ export const BannerV2 = ({ data }) => {
           <div className='absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent' />
           <div className='absolute inset-x-0 bottom-0 p-8 sm:p-12'>
             <h2 className='font-display text-[38px] font-bold leading-none text-white sm:text-[56px]'>{data.title}</h2>
-            {data.button && data.link && (
+            {data.button && (data.link || hasPopup(data.popup)) && (
               <div className='mt-6'>
-                <Button href={data.link}>
-                  {data.button} <ArrowIcon />
-                </Button>
+                <SectionButton data={data} variant='primary' />
               </div>
             )}
           </div>
