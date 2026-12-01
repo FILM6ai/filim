@@ -4,6 +4,7 @@ import {
   deleteFilm,
   getFilm6Tv,
   getFilms,
+  importFromBunny,
   updateFilm,
   updateFilm6Tv,
 } from "../controllers/filmController.js";
@@ -21,5 +22,8 @@ filmRoute.delete("/film/:id", deleteFilm);
 // Bunny library id.
 filmRoute.get("/settings", getFilm6Tv);
 filmRoute.put("/settings", updateFilm6Tv);
+
+// Adds the library's finished videos as films (admin only, like every write).
+filmRoute.post("/bunny/import", importFromBunny);
 
 export default filmRoute;

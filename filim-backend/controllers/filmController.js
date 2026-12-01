@@ -236,7 +236,10 @@ export const getFilm6Tv = async (req, res) => {
     let doc = await film6tvSchema.findOne({});
     if (!doc) doc = await film6tvSchema.create({});
 
-    return res.status(200).json({ success: true, film6tv: doc });
+    // Whether a key is saved, never the key itself.
+    const keyed = await film6tvSchema.findById(doc._id).select("+bunnyApiKey").lean();
+    const film6tv = { ...doc.toObject(), hasBunnyKey: Boolean(keyed?.bunnyApiKey || process.env.BUNNY_API_KEY) };
+    return res.status(200).json({ success: true, film6tv });
   } catch (error) {
     console.error("Error fetching FILM6 TV settings:", error);
     return res
@@ -272,6 +275,18 @@ export const updateFilm6Tv = async (req, res) => {
     if (body.bunnyLibraryId !== undefined) {
       set.bunnyLibraryId = String(body.bunnyLibraryId).trim();
     }
+    if (body.bunnyCdnHost !== undefined) {
+      // Whatever gets pasted ("https://vz-...b-cdn.net/") becomes the bare host.
+      set.bunnyCdnHost = String(body.bunnyCdnHost)
+        .trim()
+        .replace(/^https?:\/\//i, "")
+        .replace(/\/.*$/, "");
+    }
+    // The key is write-only: an empty value leaves the saved one in place, so
+    // saving the page (which never receives the key back) cannot erase it.
+    if (typeof body.bunnyApiKey === "string" && body.bunnyApiKey.trim()) {
+      set.bunnyApiKey = body.bunnyApiKey.trim();
+    }
     if (Array.isArray(body.rowOrder)) set.rowOrder = body.rowOrder;
 
     const updated = await film6tvSchema.findByIdAndUpdate(
@@ -286,5 +301,93 @@ export const updateFilm6Tv = async (req, res) => {
     return res
       .status(500)
       .json({ success: false, message: "Failed to update FILM6 TV settings" });
+  }
+};
+
+// --- import from Bunny -----------------------------------------------------
+
+// The panel's "Import from Bunny" button. Lists the library's videos through
+// the Bunny Stream API and adds every finished one that is not yet in the
+// catalogue as a film (provider bunny). Existing films are never touched, so
+// pressing it again only picks up new uploads. Returns what it did.
+const bunnyMinutes = (seconds) => {
+  const s = Math.round(Number(seconds) || 0);
+  if (!s) return "";
+  const m = Math.floor(s / 60);
+  return m >= 1 ? `${m} min` : `${s} s`;
+};
+
+export const importFromBunny = async (req, res) => {
+  try {
+    const doc = await film6tvSchema.findOne({}).select("+bunnyApiKey");
+    const libraryId = doc?.bunnyLibraryId;
+    const apiKey = process.env.BUNNY_API_KEY || doc?.bunnyApiKey;
+    if (!libraryId || !apiKey) {
+      return res.status(400).json({
+        success: false,
+        message: "Save the Bunny library ID and API key first.",
+      });
+    }
+
+    const videos = [];
+    for (let page = 1; page <= 20; page += 1) {
+      const r = await fetch(
+        `https://video.bunnycdn.com/library/${encodeURIComponent(libraryId)}/videos?page=${page}&itemsPerPage=100&orderBy=date`,
+        { headers: { AccessKey: apiKey, accept: "application/json" } },
+      );
+      if (r.status === 401 || r.status === 403) {
+        return res.status(400).json({ success: false, message: "Bunny refused the API key - check the library ID and key." });
+      }
+      if (!r.ok) {
+        return res.status(502).json({ success: false, message: `Bunny answered ${r.status}.` });
+      }
+      const data = await r.json();
+      const items = Array.isArray(data?.items) ? data.items : [];
+      videos.push(...items);
+      if (items.length < 100) break;
+    }
+
+    const existing = new Set(
+      (await filmSchema.find({ provider: "bunny" }).select("bunnyVideoId").lean()).map((f) => f.bunnyVideoId),
+    );
+
+    // Bunny status 4 = finished encoding (3 = still processing, 5 = failed).
+    let created = 0;
+    let processing = 0;
+    let failed = 0;
+    for (const v of videos) {
+      if (!v?.guid || existing.has(v.guid)) continue;
+      if (v.status === 5 || v.status === 6) {
+        failed += 1;
+        continue;
+      }
+      if (v.status !== 4) {
+        processing += 1;
+        continue;
+      }
+      const title = String(v.title || "").replace(/\.(mp4|mov|m4v|webm|mkv)$/i, "").trim() || "Untitled";
+      await filmSchema.create({
+        title,
+        slug: slugify(title),
+        provider: "bunny",
+        bunnyVideoId: v.guid,
+        duration: bunnyMinutes(v.length),
+        category: "New on FILM6",
+        published: true,
+      });
+      created += 1;
+    }
+
+    return res.status(200).json({
+      success: true,
+      total: videos.length,
+      created,
+      processing,
+      failed,
+      alreadyThere: videos.length - created - processing - failed,
+    });
+  } catch (error) {
+    console.error("Error importing from Bunny:", error);
+    return res.status(500).json({ success: false, message: "Import from Bunny failed." });
   }
 };

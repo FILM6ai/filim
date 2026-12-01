@@ -17,6 +17,12 @@ const PageSettings = () => {
   const [cta, setCta] = useState({ title: "", description: "", buttonText: "", buttonLink: "" });
   const [legalText, setLegalText] = useState("");
   const [bunnyLibraryId, setBunnyLibraryId] = useState("");
+  const [bunnyCdnHost, setBunnyCdnHost] = useState("");
+  // Write-only: the backend never sends the key back, only whether one is saved.
+  const [bunnyApiKey, setBunnyApiKey] = useState("");
+  const [hasBunnyKey, setHasBunnyKey] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState("");
   const [rowOrder, setRowOrder] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -33,6 +39,8 @@ const PageSettings = () => {
         setCta({ title: "", description: "", buttonText: "", buttonLink: "", ...(s.cta || {}) });
         setLegalText(s.legalText || "");
         setBunnyLibraryId(s.bunnyLibraryId || "");
+        setBunnyCdnHost(s.bunnyCdnHost || "");
+        setHasBunnyKey(Boolean(s.hasBunnyKey));
         setRowOrder((s.rowOrder || []).join(", "));
       } catch (error) {
         console.error("Failed to load FILM6 TV settings:", error);
@@ -52,6 +60,8 @@ const PageSettings = () => {
         cta,
         legalText,
         bunnyLibraryId,
+        bunnyCdnHost,
+        ...(bunnyApiKey.trim() ? { bunnyApiKey: bunnyApiKey.trim() } : {}),
         // Typed as a comma separated list because that is how someone thinks
         // about the order of rows on a page.
         rowOrder: rowOrder
@@ -60,11 +70,35 @@ const PageSettings = () => {
           .filter(Boolean),
       });
       toast.success("Page saved", { containerId });
+      if (bunnyApiKey.trim()) {
+        setHasBunnyKey(true);
+        setBunnyApiKey("");
+      }
     } catch (error) {
       console.error("Failed to save FILM6 TV settings:", error);
       toast.error("Save failed", { containerId });
     } finally {
       setSaving(false);
+    }
+  };
+
+  // Adds every finished Bunny video that is not in the catalogue yet as a film.
+  const handleImport = async () => {
+    setImporting(true);
+    setImportResult("");
+    try {
+      const { data } = await axios.post(`${BACKEND_URL}/api/film6tv/bunny/import`);
+      const parts = [`${data.created} new film${data.created === 1 ? "" : "s"} added`];
+      if (data.alreadyThere) parts.push(`${data.alreadyThere} already in the catalogue`);
+      if (data.processing) parts.push(`${data.processing} still processing on Bunny (press again later)`);
+      if (data.failed) parts.push(`${data.failed} failed on Bunny`);
+      setImportResult(parts.join(" · "));
+      toast.success("Import done", { containerId });
+    } catch (error) {
+      setImportResult(error?.response?.data?.message || "Import failed.");
+      toast.error("Import failed", { containerId });
+    } finally {
+      setImporting(false);
     }
   };
 
@@ -167,6 +201,46 @@ const PageSettings = () => {
               value={bunnyLibraryId}
               onChange={(e) => setBunnyLibraryId(e.target.value)}
             />
+            <p className="text-sm text-gray-600 mt-4 mb-2">
+              CDN hostname (in Bunny: your library &gt; API tab), e.g. vz-xxxxxxxx-xxx.b-cdn.net.
+              Used for the film posters and previews.
+            </p>
+            <input
+              className={input}
+              placeholder="vz-xxxxxxxx-xxx.b-cdn.net"
+              value={bunnyCdnHost}
+              onChange={(e) => setBunnyCdnHost(e.target.value)}
+            />
+            <p className="text-sm text-gray-600 mt-4 mb-2">
+              API key (same API tab). Only used by the import button below; it is
+              never shown on the website.{" "}
+              {hasBunnyKey ? <b className="text-green-700">A key is saved.</b> : <b className="text-red-600">No key saved yet.</b>}
+            </p>
+            <input
+              className={input}
+              type="password"
+              autoComplete="off"
+              placeholder={hasBunnyKey ? "Saved - type a new one only to replace it" : "Paste the API key"}
+              value={bunnyApiKey}
+              onChange={(e) => setBunnyApiKey(e.target.value)}
+            />
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleImport}
+                disabled={importing || !hasBunnyKey || !bunnyLibraryId}
+                className="bg-yellow-400 text-black font-semibold px-5 py-2 disabled:opacity-50"
+                title={!hasBunnyKey ? "Save the library ID and API key first" : ""}
+              >
+                {importing ? "Importing..." : "Import films from Bunny"}
+              </button>
+              <span className="text-sm text-gray-700">{importResult}</span>
+            </div>
+            <p className="text-xs text-gray-500 mt-2">
+              Adds every finished video from your Bunny library that is not on FILM6 TV yet, as a
+              film in the row &quot;New on FILM6&quot;. Then edit each film above (title, synopsis, row,
+              featured). Pressing it again only adds new uploads.
+            </p>
           </div>
 
           <div className="mt-6 border border-yellow-400 p-4">

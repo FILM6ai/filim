@@ -30,9 +30,16 @@ const Film6TvSchema = new mongoose.Schema(
     // slot rather than a default. The page hides the block when it is blank.
     legalText: { type: String, default: "" },
 
-    // Bunny Stream video library id. Stored once, not per film. The API key is
-    // NOT here - it is a secret and belongs in the backend environment.
+    // Bunny Stream video library id. Stored once, not per film.
     bunnyLibraryId: { type: String, default: "" },
+    // The library's pull-zone host (e.g. vz-xxxxxxxx-xxx.b-cdn.net). Bunny
+    // posters and hover previews live there; it is NOT derivable from the id.
+    bunnyCdnHost: { type: String, default: "" },
+    // The library's API key, used only by the panel's "Import from Bunny".
+    // A secret: `select: false` keeps it out of every read, including the
+    // public settings endpoint; the backend loads it explicitly when needed.
+    // BUNNY_API_KEY in the environment takes priority when set.
+    bunnyApiKey: { type: String, default: "", select: false },
 
     // The order the rows appear in on the page. A category not listed here
     // still renders, after these.
