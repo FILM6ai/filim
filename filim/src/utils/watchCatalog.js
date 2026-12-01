@@ -31,7 +31,7 @@ const toEmbed = (url) => {
 export const slugOf = (title) => slugify(String(title || ''), { lower: true, strict: true });
 
 // The fields the page uses, whatever the source.
-const normalise = (film, source, bunnyLibraryId) => {
+const normalise = (film, source, bunnyLibraryId, cdnHost = '') => {
   const youtubeUrl = toEmbed(film.youtubeUrl);
   const base = { ...film, youtubeUrl };
   return {
@@ -50,7 +50,7 @@ const normalise = (film, source, bunnyLibraryId) => {
     titleImage: film.titleImage || '',
     provider: film.provider || 'youtube',
     youtubeId: youtubeId(youtubeUrl),
-    poster: filmPoster(base, bunnyLibraryId),
+    poster: filmPoster(base, bunnyLibraryId, cdnHost),
     player: filmPlayerSrc(base, bunnyLibraryId),
   };
 };
@@ -68,10 +68,11 @@ export const loadCatalog = async () => {
 
   const settings = settingsRes.status === 'fulfilled' ? settingsRes.value.data?.film6tv || {} : {};
   const libraryId = settings.bunnyLibraryId || '';
+  const cdnHost = settings.bunnyCdnHost || '';
 
   const panelFilms =
     filmsRes.status === 'fulfilled'
-      ? (filmsRes.value.data?.films || []).filter((f) => f.published !== false).map((f) => normalise(f, 'film6tv', libraryId))
+      ? (filmsRes.value.data?.films || []).filter((f) => f.published !== false).map((f) => normalise(f, 'film6tv', libraryId, cdnHost))
       : [];
 
   // WAIMF winners: award = laurel, filmmaker = by. The Grand Prix and the first
