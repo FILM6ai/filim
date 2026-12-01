@@ -7,17 +7,7 @@ export default {
   ],
   theme: {
     extend: {
-      // FILM6 V2 (Dec 2026): dark, framed, modern - benchmark filmsai.com.
-      fontFamily: {
-        display: ['var(--font-syne)', 'var(--font-inter)', 'sans-serif'],
-        body: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-      },
       colors: {
-        ink: '#07080C',
-        panel: '#0E1015',
-        line: '#22252C',
-        mist: '#A8ADBD',
-        ice: '#69BDE9', // midway between the first #46C2FF and the logo-soft #8CB8D4 (Francois, 1 Dec)
         heading: '#2D4A68',
         paragaraph: "#333333",
         buttonColor: '#228FFF',

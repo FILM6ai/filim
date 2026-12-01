@@ -1,7 +1,7 @@
-import { Geist, Geist_Mono, Syne, Inter } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
-import FooterV2 from '@/components/V2/FooterV2';
-import NavbarV2 from '@/components/V2/NavbarV2';
+import Footer from '@/components/Home/Footer';
+import Navbar from '@/components/Home/Navbar';
 import Cookies from '@/components/cookies/Cookies';
 import { pageMetadata, SITE_URL } from '@/utils/siteMeta';
 import {
@@ -23,10 +23,6 @@ const geistSans = Geist({
   variable: '--font-geist-sans',
   subsets: ['latin'],
 });
-
-// FILM6 V2 type: Syne for headings, Inter for text.
-const syne = Syne({ variable: '--font-syne', subsets: ['latin'], weight: ['400', '500', '600', '700', '800'] });
-const inter = Inter({ variable: '--font-inter', subsets: ['latin'] });
 
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
@@ -59,11 +55,11 @@ export default function RootLayout({ children }) {
       </head>
       <body
         suppressHydrationWarning
-        className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${inter.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <NavbarV2 />
+        <Navbar />
         {children}
-        <FooterV2 />
+        <Footer margin='mt-0' />
         <Cookies />
       </body>
     </html>

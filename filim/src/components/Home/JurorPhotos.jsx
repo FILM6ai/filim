@@ -11,7 +11,6 @@ import { API_BASE_URL } from '@/utils/backend';
 const articlePath = (title) =>
   `/news/${slugify(String(title || ''), { lower: true, strict: true })}`;
 
-// FILM6 V2 (Dec 2026): dark framed cards; used only on the festival page.
 const JurorPhotos = ({ mainTitle, items }) => {
   const [articlesById, setArticlesById] = useState(null);
 
@@ -54,9 +53,9 @@ const JurorPhotos = ({ mainTitle, items }) => {
   };
 
   return (
-    <div className="w-full bg-ink py-16 lg:py-20 px-6 lg:px-20">
+    <div className="w-full bg-black py-16 px-6 lg:px-20">
       {mainTitle && (
-        <h2 className="text-center text-white font-display font-semibold text-[34px] sm:text-[44px] mb-12">
+        <h2 className="text-center text-white text-4xl font-bold mb-12">
           {mainTitle}
         </h2>
       )}
@@ -69,7 +68,7 @@ const JurorPhotos = ({ mainTitle, items }) => {
 
           const card = (
             <div
-              className={`flex flex-col overflow-hidden rounded-[18px] border border-white/10 bg-panel w-full max-w-[300px] sm:w-[260px] h-full transition-colors hover:border-white/25 ${
+              className={`flex flex-col bg-white w-full max-w-[300px] sm:w-[260px] h-full ${
                 href ? 'group' : ''
               }`}
             >
@@ -96,17 +95,17 @@ const JurorPhotos = ({ mainTitle, items }) => {
               {/* Content */}
               <div className="p-4 flex flex-col gap-1">
                 <p
-                  className={`text-white font-display font-semibold text-lg leading-snug ${
+                  className={`text-black font-bold text-lg leading-snug ${
                     href ? 'group-hover:underline' : ''
                   }`}
                 >
                   {juror.name}
                 </p>
-                <p className="text-sm mt-1 font-body text-white/55">
+                <p className="text-sm mt-1" style={{ color: '#555' }}>
                   {juror.role}
                 </p>
                 {href && (
-                  <span className="text-sm mt-2 font-body font-semibold text-ice">
+                  <span className="text-sm mt-2 font-semibold text-[#2D4A68]">
                     Read their profile →
                   </span>
                 )}

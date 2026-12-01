@@ -3,7 +3,12 @@
 import "quill/dist/quill.snow.css";
 import { useParams } from "next/navigation";
 import Image from "next/image";
+import Hero from "@/components/Home/Hero";
 import { CiCalendar } from "react-icons/ci";
+import youtube from "../../../assets/images/you3.png";
+import twitter from "../../../assets/images/x.jpg";
+import tiktok from "../../../assets/images/tik.png";
+import insta from "../../../assets/images/newInsta.webp";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
@@ -13,8 +18,6 @@ import slugify from "slugify";
 import { API_BASE_URL } from "@/utils/backend";
 import { playerSrc } from "@/utils/youtube";
 import ListenBar from "@/components/News/ListenBar";
-import { FaInstagram, FaTiktok, FaXTwitter, FaYoutube } from "react-icons/fa6";
-import { useFooterData, socialLink } from "@/components/V2/useFooterData";
 
 const extractYouTubeId = (url) => {
   const match = url.match(
@@ -77,14 +80,11 @@ const BlogDetail = () => {
   const [article, setArticle] = useState([]);
   const [singleBlog, setSingleBlog] = useState(null);
   const [loading, setLoading] = useState(true);
-// FILM6's own social accounts (panel Footer record), as white icons for the
-  // dark V2 page - the old coloured images linked to the networks' home pages.
-  const footer = useFooterData();
-  const icons = [
-    { Icon: FaInstagram, label: "Instagram", link: socialLink(footer, "instagram") },
-    { Icon: FaTiktok, label: "TikTok", link: socialLink(footer, "tiktok") },
-    { Icon: FaYoutube, label: "YouTube", link: socialLink(footer, "youtube") },
-    { Icon: FaXTwitter, label: "X", link: socialLink(footer, "twitter") },
+const icons = [
+    { src: insta, link: "https://www.instagram.com" },
+    { src: tiktok, link: "https://www.tiktok.com" },
+    { src: youtube, link: "https://www.youtube.com" },
+    { src: twitter, link: "https://www.twitter.com" },
   ];
 
   const currentIndex = article.findIndex(
@@ -179,22 +179,27 @@ const BlogDetail = () => {
 
   if (!singleBlog) {
     return (
-      <div className="bg-ink text-white/70 text-center pt-40 pb-24 font-body">Article not found.</div>
+      <div className="text-center mt-10 text-gray-700">No blog found.</div>
     );
   }
 
   return (
-    // FILM6 V2: the article opens straight on its own title and cover (no
-    // shared News banner on top), on the dark reading layout - see .v2-article
-    // in globals.css for how the editor's hard-coded colours are overridden.
-    <div className="v2-article bg-ink text-white pt-[104px]">
+    <div>
+
+      <Hero
+        image={[{ type: "video", value: image }]}
+        title1={title2}
+        alt={alt}
+        headingLevel={2}
+      />
+
       <div className=" relative grid lg:grid-cols-[65%_33%] max-md:grid-cols-1 md:gap-8 px-4 sm:px-6 lg:px-20 mt-8">
         <div>
           {/* scroll-mt clears the 72px navbar, which overlays rather than
               occupies space, so a plain scroll-to-top would hide the headline */}
           <h1
             ref={headingRef}
-            className="font-display text-[32px] sm:text-[44px] font-semibold leading-[1.08] text-white pb-6 scroll-mt-24"
+            className="text-3xl pb-6 font-sans scroll-mt-24"
           >
             {singleBlog.title}
           </h1>
@@ -206,7 +211,7 @@ const BlogDetail = () => {
                 height={370}
                 src={singleBlog.image}
                 alt={singleBlog.title || "Blog image"}
-                className="w-full h-auto rounded-[18px] border border-white/10"
+                className="w-full h-auto"
               />
             </div>
           )}
@@ -214,12 +219,12 @@ const BlogDetail = () => {
           <div className="flex flex-wrap items-center gap-4 justify-between">
             <div className="flex items-center gap-4 flex-wrap">
               <div className="flex items-center gap-2">
-                <p className="text-white/50 font-body text-[13px] uppercase tracking-[0.16em]">Author</p>
-                <p className="text-white font-body">{singleBlog.author}</p>
+                <p className="text-black">AUTHOR:</p>
+                <p className="text-gray-600">{singleBlog.author}</p>
               </div>
               <div className="flex items-center gap-2">
                 <CiCalendar size={18} />
-                <p className="text-sm text-white/60 font-body">
+                <p className="text-sm text-[#475156] font-sans">
                   {singleBlog.date}
                 </p>
               </div>
@@ -233,7 +238,13 @@ const BlogDetail = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <icon.Icon className="h-[20px] w-[20px] text-white/60 hover:text-white transition-colors" aria-label={icon.label} />
+                  <Image
+                    src={icon.src}
+                    alt="Social icon"
+                    width={ind === 0 ? 48 : 32}
+                    height={ind === 0 ? 48 : 32}
+                    className="object-contain"
+                  />
                 </a>
               ))}
             </div>
@@ -245,7 +256,7 @@ const BlogDetail = () => {
             <ListenBar
               title={singleBlog.title}
               html={singleBlog.content}
-              accent="#69BDE9"
+              accent="#000000"
             />
             {singleBlog.youtubeUrl && singleBlog.youtubeUrl.trim() !== "" ? (
               (() => {
@@ -296,8 +307,8 @@ const BlogDetail = () => {
 
         {/* Sidebar */}
         <div className="mb-12">
-          <div className=" sticky top-[100px] rounded-[18px] border border-white/10 bg-panel px-6 max-sm:px-3 max-sm:mt-6">
-            <h2 className="pt-6 pb-6 text-xl font-display font-semibold text-white">
+          <div className=" sticky top-[100px] border border-[#E4E7E9] px-6 max-sm:px-3 max-sm:mt-6 rounded">
+            <h2 className="pt-6 pb-6 text-xl font-sans text-[#191C1F]">
               Latest Articles
             </h2>
             {[...article]
@@ -321,10 +332,10 @@ const BlogDetail = () => {
                       className="max-w-40 max-h-24 rounded-sm object-cover"
                     />
                     <div>
-                      <h2 className="text-sm text-white font-body font-medium">
+                      <h2 className="text-sm text-[#191C1F] font-medium">
                         {blog.title}
                       </h2>
-                      <p className="text-white/50 font-body text-sm pt-1.5">
+                      <p className="text-[#77878F] font-normal text-sm pt-1.5">
                         {blog.date}
                       </p>
                     </div>
@@ -342,9 +353,9 @@ const BlogDetail = () => {
               strict: true,
             })}`}
             aria-label="Previous Article"
-            className="flex items-center gap-2 rounded-full border border-white/15 bg-panel px-5 py-3 font-body text-white transition-colors hover:border-white/50 group"
+            className="flex items-center gap-2 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-[#f0f0f0] hover:to-[#ddd] text-gray-800 px-5 py-3 rounded-full shadow-md hover:shadow-lg transition-all duration-300 group"
           >
-            <FaArrowLeft className="text-white/60 group-hover:text-white transition" />
+            <FaArrowLeft className="text-[#444] group-hover:text-black transition" />
             <span className="font-semibold">Previous</span>
           </Link>
         )}
@@ -356,10 +367,10 @@ const BlogDetail = () => {
               strict: true,
             })}`}
             aria-label="Next Article"
-            className="flex items-center gap-2 rounded-full border border-white/15 bg-panel px-5 py-3 font-body text-white transition-colors hover:border-white/50 group"
+            className="flex items-center gap-2 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-[#f0f0f0] hover:to-[#ddd] text-gray-800 px-5 py-3 rounded-full shadow-md hover:shadow-lg transition-all duration-300 group"
           >
             <span className="font-semibold">Next</span>
-            <FaArrowRight className="text-white/60 group-hover:text-white transition" />
+            <FaArrowRight className="text-[#444] group-hover:text-black transition" />
           </Link>
         )}
       </div>

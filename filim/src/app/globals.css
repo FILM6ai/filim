@@ -270,35 +270,3 @@ h1,h2,h3,h4,h5,h6{
 .blog-content .ql-align-justify {
   text-align: justify;
 }
-/* FILM6 V2 (Dec 2026): the scrolling word band on the landing page. */
-@keyframes v2-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.v2-marquee { animation: v2-marquee 45s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .v2-marquee { animation: none; } }
-
-/* FILM6 V2 Watch: slow zoom on the header still, text rising in, rows without scrollbars. */
-@keyframes v2-kenburns { from { transform: scale(1.02); } to { transform: scale(1.12); } }
-.v2-kenburns { animation: v2-kenburns 9s ease-out forwards; }
-@keyframes v2-fadeup { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-.v2-fadeup { animation: v2-fadeup .8s ease-out both; }
-.v2-noscrollbar { scrollbar-width: none; }
-.v2-noscrollbar::-webkit-scrollbar { display: none; }
-@media (prefers-reduced-motion: reduce) { .v2-kenburns, .v2-fadeup { animation: none; } }
-
-/* FILM6 V2 article pages: the editor stores colours inline (mostly black on
-   transparent), which would vanish on the dark page. Text follows the page;
-   links take the accent. */
-.v2-article .ql-editor,
-.v2-article .ql-editor * { color: rgba(255, 255, 255, 0.84) !important; background-color: transparent !important; }
-.v2-article .ql-editor h1, .v2-article .ql-editor h2, .v2-article .ql-editor h3,
-.v2-article .ql-editor h1 *, .v2-article .ql-editor h2 *, .v2-article .ql-editor h3 * { color: #fff !important; }
-.v2-article .ql-editor a, .v2-article .ql-editor a * { color: #69BDE9 !important; }
-.v2-article .ql-editor { font-size: 17px; line-height: 1.8; }
-.v2-article .listen-bar { background: #0E1015; border-color: rgba(255, 255, 255, 0.1); }
-.v2-article .listen-bar p { color: #fff; }
-.v2-article .listen-bar button[aria-label^="Reading speed"],
-.v2-article .listen-bar button[aria-label^="Voice"] { color: #fff; border-color: rgba(255, 255, 255, 0.2); }
-.v2-article .ql-editor { font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif; }
-.v2-article .ql-editor h1, .v2-article .ql-editor h2, .v2-article .ql-editor h3 { font-family: var(--font-syne), var(--font-inter), sans-serif; }
