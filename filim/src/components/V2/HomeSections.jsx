@@ -85,7 +85,7 @@ export const HeroV2 = ({ hero = {}, featured: fromVideos, onPlay }) => {
         }}
       />
       <Container className='relative flex min-h-[100svh] flex-col justify-end pb-16 pt-32 lg:pb-24'>
-        <div className='grid items-end gap-12 lg:grid-cols-[1.25fr_.75fr]'>
+        <div className='grid items-end gap-8 lg:gap-12 lg:grid-cols-[1.25fr_.75fr]'>
           <div>
             <Eyebrow>{t('heroEyebrow', 'AI film studio')}</Eyebrow>
             <h1 className='mt-6 max-w-[15ch] font-display text-[38px] font-semibold leading-[1] text-white sm:text-[58px] lg:text-[72px]'>
@@ -110,18 +110,18 @@ export const HeroV2 = ({ hero = {}, featured: fromVideos, onPlay }) => {
           </div>
 
           {featured?.title && (
-            <div className='hidden lg:block rounded-2xl border border-white/10 bg-black/45 p-7 backdrop-blur-md'>
+            <div className='rounded-2xl border border-white/10 bg-black/50 p-5 backdrop-blur-md sm:p-7'>
               <div className='font-body text-[11px] font-bold uppercase tracking-[0.24em] text-ice'>{featured.label}</div>
-              <h2 className='mt-3 font-display text-[28px] font-semibold leading-tight text-white'>{featured.title}</h2>
+              <h2 className='mt-2 font-display text-[20px] font-semibold leading-tight text-white sm:mt-3 sm:text-[28px]'>{featured.title}</h2>
               {featured.description && (
-                <p className='mt-3 font-body text-[14px] leading-[1.6] text-white/65'>{shorten(featured.description, 140)}</p>
+                <p className='mt-2 font-body text-[14px] leading-[1.6] text-white/65 sm:mt-3'>{shorten(featured.description, 140)}</p>
               )}
               {boxLink &&
                 (boxIsVideo ? (
                   <button
                     type='button'
                     onClick={() => onPlay?.(boxLink)}
-                    className='mt-6 flex w-full items-center justify-between border-t border-white/10 pt-5 font-body text-[15px] text-white hover:text-ice'
+                    className='mt-4 flex w-full items-center justify-between border-t border-white/10 pt-4 font-body text-[15px] text-white hover:text-ice sm:mt-6 sm:pt-5'
                   >
                     {featured.button} <PlayIcon />
                   </button>
@@ -129,7 +129,7 @@ export const HeroV2 = ({ hero = {}, featured: fromVideos, onPlay }) => {
                   <Link
                     href={boxLink}
                     {...(/^https?:/i.test(boxLink) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className='mt-6 flex w-full items-center justify-between border-t border-white/10 pt-5 font-body text-[15px] text-white hover:text-ice'
+                    className='mt-4 flex w-full items-center justify-between border-t border-white/10 pt-4 font-body text-[15px] text-white hover:text-ice sm:mt-6 sm:pt-5'
                   >
                     {featured.button} <ArrowIcon />
                   </Link>
