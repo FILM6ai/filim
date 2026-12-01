@@ -4,6 +4,7 @@ import axios from "axios";
 import Loading from "@/components/faq/Loading";
 import { API_BASE_URL } from "@/utils/backend";
 import PageHeroV2 from "@/components/V2/PageHeroV2";
+import { useSiteText } from "@/components/V2/useSiteText";
 import { Button, ArrowIcon } from "@/components/V2/ui";
 import { FeatureSplit, FeatureVideo, BannerV2, PresentFilmBand } from "@/components/V2/HomeSections";
 
@@ -14,6 +15,7 @@ import { FeatureSplit, FeatureVideo, BannerV2, PresentFilmBand } from "@/compone
 export default function ProductionPage() {
   const [page, setPage] = useState(null);
 
+  const { t, ready } = useSiteText("production");
   useEffect(() => {
     axios
       .get(`${API_BASE_URL}/service/getservice`)
@@ -21,25 +23,27 @@ export default function ProductionPage() {
       .catch(() => setPage({}));
   }, []);
 
-  if (!page) return <Loading />;
+  if (!page || !ready) return <Loading />;
   const hero = page.hero || {};
 
   return (
     <main className="bg-ink text-white">
-      <PageHeroV2 eyebrow="Production" title={hero.title} description={hero.description} media={hero.bgImage} alt={hero.alt}>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button href="/contact">
-            Work with us <ArrowIcon />
-          </Button>
-        </div>
+      <PageHeroV2 eyebrow={t("heroEyebrow", "Production")} title={hero.title} description={hero.description} media={hero.bgImage} alt={hero.alt}>
+        {t("buttonText", "Work with us") && (
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button href={t("buttonLink", "/contact")}>
+              {t("buttonText", "Work with us")} <ArrowIcon />
+            </Button>
+          </div>
+        )}
       </PageHeroV2>
-      <FeatureSplit eyebrow="AI production" data={page.advance} />
-      <FeatureSplit eyebrow="Full service" data={page.toplist} reverse />
-      <FeatureVideo data={page.videos} eyebrow="Production" />
-      <FeatureSplit eyebrow="Open source" data={page.robot} />
-      <FeatureSplit eyebrow="Interactive" data={page.competate} reverse />
+      <FeatureSplit eyebrow={t("advanceEyebrow", "AI production")} data={page.advance} />
+      <FeatureSplit eyebrow={t("toplistEyebrow", "Full service")} data={page.toplist} reverse />
+      <FeatureVideo data={page.videos} eyebrow={t("videosEyebrow", "Production")} />
+      <FeatureSplit eyebrow={t("robotEyebrow", "Open source")} data={page.robot} />
+      <FeatureSplit eyebrow={t("competateEyebrow", "Interactive")} data={page.competate} reverse />
       <BannerV2 data={page.runway} />
-      <FeatureVideo data={page.videos2} eyebrow="Create" />
+      <FeatureVideo data={page.videos2} eyebrow={t("videos2Eyebrow", "Create")} />
       <PresentFilmBand />
     </main>
   );

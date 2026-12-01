@@ -6,6 +6,7 @@ import slugify from "slugify";
 import Loading from "@/components/faq/Loading";
 import { API_BASE_URL } from "@/utils/backend";
 import PageHeroV2 from "@/components/V2/PageHeroV2";
+import { useSiteText } from "@/components/V2/useSiteText";
 import { Container, ArrowIcon } from "@/components/V2/ui";
 import { FeatureVideo } from "@/components/V2/HomeSections";
 
@@ -52,6 +53,7 @@ const NewsPage = () => {
   const [page, setPage] = useState(null);
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { t, ready } = useSiteText("news");
 
   useEffect(() => {
     Promise.allSettled([axios.get(`${API_BASE_URL}/news/getnews`), axios.get(`${API_BASE_URL}/blog/getblog`)]).then(
@@ -63,7 +65,7 @@ const NewsPage = () => {
     );
   }, []);
 
-  if (loading) return <Loading />;
+  if (loading || !ready) return <Loading />;
 
   const sorted = [...articles].filter((a) => a?.title).sort((a, b) => articleTime(b) - articleTime(a));
   const [lead, ...rest] = sorted;
@@ -73,7 +75,7 @@ const NewsPage = () => {
 
   return (
     <main className="bg-ink text-white">
-      <PageHeroV2 eyebrow="News" title={page?.title || "News & Articles"} description={page?.description} media={page?.bgImage} alt={page?.alt} />
+      <PageHeroV2 eyebrow={t("heroEyebrow", "News")} title={page?.title || "News & Articles"} description={page?.description} media={page?.bgImage} alt={page?.alt} />
 
       {lead && (
         <section className="py-10 lg:py-14">
@@ -109,7 +111,7 @@ const NewsPage = () => {
         </section>
       )}
 
-      <FeatureVideo data={video} eyebrow="Video" />
+      <FeatureVideo data={video} eyebrow={t("videoEyebrow", "Video")} />
 
       {others.length > 0 && (
         <section className="pb-20 pt-4">

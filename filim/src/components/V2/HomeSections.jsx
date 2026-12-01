@@ -6,6 +6,7 @@ import axios from 'axios';
 import slugify from 'slugify';
 import { API_BASE_URL } from '@/utils/backend';
 import { Container, Eyebrow, Button, SectionTitle, shorten, PlayIcon, ArrowIcon } from './ui';
+import { useSiteText } from './useSiteText';
 
 /* ------------------------------------------------------------- helpers -- */
 
@@ -23,8 +24,23 @@ const isVideoUrl = (url) => /\/video\/upload\/|\.(mp4|webm|mov)(\?|$)/i.test(Str
 
 // Full-screen header, the header video playing behind a big Syne headline,
 // with the two things V2 is about: watching, and presenting your film.
-export const HeroV2 = ({ hero = {}, featured }) => {
+// Header texts and the Featured box come from New design texts (admin); the
+// box falls back to the Home > Videos section when its own fields are empty.
+export const HeroV2 = ({ hero = {}, featured: fromVideos, onPlay }) => {
+  const { t } = useSiteText('home');
   const media = firstOf(hero.bgImage);
+  const button2 = t('heroButton2Text', 'Our productions');
+  const boxLink = t('featuredLink', fromVideos?.youtubeUrl || '');
+  const boxIsVideo = Boolean(youtubeId(boxLink));
+  const featured =
+    t('featuredShow', 'yes') !== 'no'
+      ? {
+          label: t('featuredLabel', 'Featured'),
+          title: t('featuredTitle', fromVideos?.title || ''),
+          description: t('featuredText', fromVideos?.description || ''),
+          button: t('featuredButtonText', 'Play'),
+        }
+      : null;
   return (
     <section className='relative min-h-[100svh] overflow-hidden bg-ink'>
       {media &&
@@ -43,7 +59,7 @@ export const HeroV2 = ({ hero = {}, featured }) => {
       <Container className='relative flex min-h-[100svh] flex-col justify-end pb-16 pt-32 lg:pb-24'>
         <div className='grid items-end gap-12 lg:grid-cols-[1.25fr_.75fr]'>
           <div>
-            <Eyebrow>AI film studio</Eyebrow>
+            <Eyebrow>{t('heroEyebrow', 'AI film studio')}</Eyebrow>
             <h1 className='mt-6 max-w-[14ch] font-display text-[46px] font-semibold leading-[0.98] text-white sm:text-[68px] lg:text-[88px]'>
               {hero.title || 'Next-Gen Studio Powered by AI'}
             </h1>
@@ -54,29 +70,42 @@ export const HeroV2 = ({ hero = {}, featured }) => {
             )}
             <div className='mt-9 flex flex-wrap gap-3'>
               {/* "Watch FILM6" comes back here when Watch goes public. */}
-              <Button href='/creators'>
-                Present your film <ArrowIcon />
+              <Button href={t('heroButton1Link', '/creators')}>
+                {t('heroButton1Text', 'Present your film')} <ArrowIcon />
               </Button>
-              <Button href='/production' variant='secondary'>
-                <PlayIcon /> Our productions
-              </Button>
+              {button2 && (
+                <Button href={t('heroButton2Link', '/production')} variant='secondary'>
+                  <PlayIcon /> {button2}
+                </Button>
+              )}
             </div>
           </div>
 
           {featured?.title && (
             <div className='hidden lg:block rounded-2xl border border-white/10 bg-black/45 p-7 backdrop-blur-md'>
-              <div className='font-body text-[11px] font-bold uppercase tracking-[0.24em] text-ice'>Featured</div>
+              <div className='font-body text-[11px] font-bold uppercase tracking-[0.24em] text-ice'>{featured.label}</div>
               <h2 className='mt-3 font-display text-[28px] font-semibold leading-tight text-white'>{featured.title}</h2>
               {featured.description && (
                 <p className='mt-3 font-body text-[14px] leading-[1.6] text-white/65'>{shorten(featured.description, 140)}</p>
               )}
-              <button
-                type='button'
-                onClick={featured.onPlay}
-                className='mt-6 flex w-full items-center justify-between border-t border-white/10 pt-5 font-body text-[15px] text-white hover:text-ice'
-              >
-                Play <PlayIcon />
-              </button>
+              {boxLink &&
+                (boxIsVideo ? (
+                  <button
+                    type='button'
+                    onClick={() => onPlay?.(boxLink)}
+                    className='mt-6 flex w-full items-center justify-between border-t border-white/10 pt-5 font-body text-[15px] text-white hover:text-ice'
+                  >
+                    {featured.button} <PlayIcon />
+                  </button>
+                ) : (
+                  <Link
+                    href={boxLink}
+                    {...(/^https?:/i.test(boxLink) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className='mt-6 flex w-full items-center justify-between border-t border-white/10 pt-5 font-body text-[15px] text-white hover:text-ice'
+                  >
+                    {featured.button} <ArrowIcon />
+                  </Link>
+                ))}
             </div>
           )}
         </div>
@@ -87,12 +116,16 @@ export const HeroV2 = ({ hero = {}, featured }) => {
 
 /* ------------------------------------------------------------- marquee -- */
 
-const MARQUEE = ['Human vision', 'AI cinema', 'Original worlds', 'WAIMF festival', 'Present your film'];
+const MARQUEE = 'Human vision\nAI cinema\nOriginal worlds\nWAIMF festival\nPresent your film';
 
-export const MarqueeV2 = () => (
+export const MarqueeV2 = () => {
+  const { t } = useSiteText('home');
+  const words = t('marquee', MARQUEE).split(/\n|,/).map((w) => w.trim()).filter(Boolean);
+  if (!words.length) return null;
+  return (
   <div className='relative overflow-hidden border-y border-white/5 bg-ink py-5' aria-hidden>
     <div className='v2-marquee flex w-max gap-12 whitespace-nowrap'>
-      {[...MARQUEE, ...MARQUEE, ...MARQUEE, ...MARQUEE].map((word, i) => (
+      {[...words, ...words, ...words, ...words].map((word, i) => (
         <span key={i} className='flex items-center gap-12 font-display text-[18px] font-semibold uppercase tracking-[0.18em] text-white/35'>
           {word}
           <span className='h-1.5 w-1.5 rounded-full bg-ice/70' />
@@ -100,39 +133,44 @@ export const MarqueeV2 = () => (
       ))}
     </div>
   </div>
-);
+  );
+};
 
 /* ---------------------------------------------------- present your film -- */
 
 // The invitation from the V2 brief: "PRESENT YOUR FILM", leading to the
 // Creator Portal. Framed like the Fairground "Upload your film" panel.
-export const PresentFilmBand = () => (
+export const PresentFilmBand = () => {
+  const { t } = useSiteText('home');
+  const note = t('presentNote', 'Free for creators');
+  return (
   <section className='bg-ink py-12 lg:py-16'>
     <Container>
       <div className='relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#0F1A22] via-[#0B0F15] to-[#0A0B10] px-7 py-12 sm:px-12 lg:px-16 lg:py-16'>
         <div className='pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-ice/20 blur-[100px]' />
         <div className='relative grid items-center gap-10 lg:grid-cols-[1.4fr_.6fr]'>
           <div>
-            <Eyebrow>Creator space</Eyebrow>
+            <Eyebrow>{t('presentEyebrow', 'Creator space')}</Eyebrow>
             <h2 className='mt-5 font-display text-[40px] font-bold leading-[1] text-white sm:text-[58px] lg:text-[72px]'>
-              Present your <span className='text-ice drop-shadow-[0_0_24px_rgba(105,189,233,0.45)]'>film.</span>
+              {t('presentTitle', 'Present your')}{' '}
+              <span className='text-ice drop-shadow-[0_0_24px_rgba(105,189,233,0.45)]'>{t('presentTitleAccent', 'film.')}</span>
             </h2>
             <p className='mt-5 max-w-[52ch] font-body text-[16px] leading-[1.7] text-white/65'>
-              A few minutes, no risk. Selected films join FILM6, the WAIMF festival and our opportunities for
-              creators.
+              {t('presentText', 'A few minutes, no risk. Selected films join the FILM6 streaming catalogue and our opportunities for creators.')}
             </p>
           </div>
           <div className='flex flex-col items-start gap-4 lg:items-end'>
-            <Button href='/creators' className='px-8 py-4 text-[15px]'>
-              Present your film <ArrowIcon />
+            <Button href={t('presentButtonLink', '/creators')} className='px-8 py-4 text-[15px]'>
+              {t('presentButtonText', 'Present your film')} <ArrowIcon />
             </Button>
-            <span className='font-body text-[11px] uppercase tracking-[0.24em] text-white/40'>Free for creators</span>
+            {note && <span className='font-body text-[11px] uppercase tracking-[0.24em] text-white/40'>{note}</span>}
           </div>
         </div>
       </div>
     </Container>
   </section>
-);
+  );
+};
 
 /* --------------------------------------------------------------- popup -- */
 

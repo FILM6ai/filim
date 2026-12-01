@@ -1,9 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect } from "react";
+import { useSiteText } from "@/components/V2/useSiteText";
 
+// Cookie notice in the V2 look: a slim bar at the bottom of the screen
+// instead of a full-screen box, so the page stays readable and scrollable
+// while the visitor decides. Same cookie and the same Google consent update
+// as before. Texts: admin > New design texts > Cookie notice.
 const Cookies = () => {
   const [visible, setVisible] = useState(false);
+  const { t } = useSiteText("cookies");
 
   useEffect(() => {
     const consent = document.cookie
@@ -11,17 +18,6 @@ const Cookies = () => {
       .find((row) => row.startsWith("mySiteCookieConsent="));
     if (!consent) setVisible(true);
   }, []);
-
-  useEffect(() => {
-    if (visible) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [visible]);
 
   const setCookie = (value) => {
     const expires = new Date();
@@ -47,35 +43,48 @@ const Cookies = () => {
 
   if (!visible) return null;
 
+  const linkText = t("linkText", "Terms");
+
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 px-4">
-      <div
-        role="dialog"
-        aria-label="Cookie consent"
-        aria-modal="true"
-        className="w-full max-w-md border-[0.5px] border-white/50 bg-black px-8 py-9 text-center rounded-sm animate-[fadeIn_0.25s_ease-out]"
-      >
-        <p className="mb-3 font-mono text-[14px] font-bold uppercase tracking-widest text-white">
-          Cookie Notice
+    <div
+      role="dialog"
+      aria-label="Cookie consent"
+      className="v2-fadeup fixed inset-x-4 bottom-4 z-[9999] mx-auto max-w-[860px] rounded-[18px] border border-white/10 bg-[#0E1015]/95 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur-md sm:bottom-5 sm:flex sm:items-center sm:gap-6 sm:px-6 sm:py-4"
+    >
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-[14px] font-semibold tracking-[0.04em] text-white">
+          {t("title", "Cookies on FILM6")}
         </p>
-        <p className="mb-7 text-sm leading-relaxed text-neutral-400">
-          We use cookies to improve your experience, analyze site traffic, and
-          personalize content.
+        <p className="mt-1 font-body text-[13px] leading-[1.55] text-white/65">
+          {t(
+            "text",
+            "We use cookies to improve your experience, analyse site traffic and personalise content.",
+          )}{" "}
+          {linkText && (
+            <Link
+              href={t("linkUrl", "/terms")}
+              className="text-[#69BDE9] underline-offset-4 hover:underline"
+            >
+              {linkText}
+            </Link>
+          )}
         </p>
-        <div className="flex items-center justify-center gap-2.5">
-          <button
-            onClick={handleDecline}
-            className="cursor-pointer rounded-sm border bg-red-600 px-5 py-2.5 font-mono text-[11px] uppercase tracking-wider text-white transition-colors "
-          >
-            Decline
-          </button>
-          <button
-            onClick={handleAccept}
-            className="cursor-pointer rounded-sm border border-white bg-yellow-500 px-5 py-2.5 font-mono text-[11px] uppercase tracking-wider text-black transition-colors"
-          >
-            Accept
-          </button>
-        </div>
+      </div>
+      <div className="mt-4 flex shrink-0 items-center gap-3 sm:mt-0">
+        <button
+          type="button"
+          onClick={handleAccept}
+          className="rounded-full bg-[#69BDE9] px-6 py-2.5 font-body text-[13px] font-semibold text-[#07080C] shadow-[0_8px_30px_rgba(105,189,233,0.28)] transition-colors hover:bg-white"
+        >
+          {t("acceptText", "Accept")}
+        </button>
+        <button
+          type="button"
+          onClick={handleDecline}
+          className="rounded-full border border-white/20 px-6 py-2.5 font-body text-[13px] font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/5"
+        >
+          {t("declineText", "Decline")}
+        </button>
       </div>
     </div>
   );

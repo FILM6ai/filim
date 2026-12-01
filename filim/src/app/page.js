@@ -13,6 +13,7 @@ import {
   BannerV2,
   PlayerOverlay,
 } from '@/components/V2/HomeSections';
+import { useSiteText } from '@/components/V2/useSiteText';
 
 // FILM6 V2 landing page (Dec 2026, Francois's V2 brief): the filmsai.com look
 // - dark, framed, less text - with "Present your film" leading to the Creator
@@ -22,6 +23,7 @@ export default function Home() {
   const [home, setHome] = useState(null);
   const [loading, setLoading] = useState(true);
   const [playing, setPlaying] = useState('');
+  const { t, ready } = useSiteText('home');
 
   useEffect(() => {
     axios
@@ -31,24 +33,22 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <Loading />;
+  if (loading || !ready) return <Loading />;
 
   const videos = home?.videos || {};
-  const featured = videos.youtubeUrl
-    ? { title: videos.title, description: videos.description, onPlay: () => setPlaying(videos.youtubeUrl) }
-    : null;
+  const featured = { title: videos.title, description: videos.description, youtubeUrl: videos.youtubeUrl };
 
   return (
     <main className='bg-ink text-white'>
-      <HeroV2 hero={home?.hero} featured={featured} />
+      <HeroV2 hero={home?.hero} featured={featured} onPlay={setPlaying} />
       <MarqueeV2 />
       <PresentFilmBand />
-      <FeatureSplit eyebrow='FILM6' data={home?.advance} />
-      <FeatureSplit eyebrow='Studio' data={home?.toplist} reverse />
-      <FeatureVideo data={videos} eyebrow='Production' />
-      <FeatureSplit eyebrow='Production' data={home?.robot} />
-      <FeatureSplit eyebrow='Festival' data={home?.competate} reverse />
-      <FeatureVideo data={home?.videos2} eyebrow='Watch' />
+      <FeatureSplit eyebrow={t('advanceEyebrow', 'FILM6')} data={home?.advance} />
+      <FeatureSplit eyebrow={t('toplistEyebrow', 'Studio')} data={home?.toplist} reverse />
+      <FeatureVideo data={videos} eyebrow={t('videosEyebrow', 'Production')} />
+      <FeatureSplit eyebrow={t('robotEyebrow', 'Production')} data={home?.robot} />
+      <FeatureSplit eyebrow={t('competateEyebrow', 'Festival')} data={home?.competate} reverse />
+      <FeatureVideo data={home?.videos2} eyebrow={t('videos2Eyebrow', 'Watch')} />
       <NewsV2 />
       <BannerV2 data={home?.runway} />
       {playing && <PlayerOverlay youtubeUrl={playing} onClose={() => setPlaying('')} />}

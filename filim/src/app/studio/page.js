@@ -4,6 +4,7 @@ import axios from "axios";
 import Loading from "@/components/faq/Loading";
 import { API_BASE_URL } from "@/utils/backend";
 import PageHeroV2 from "@/components/V2/PageHeroV2";
+import { useSiteText } from "@/components/V2/useSiteText";
 import { Container, SectionTitle, Button, ArrowIcon, PlayIcon } from "@/components/V2/ui";
 import { FeatureSplit, FeatureVideo, PresentFilmBand, PlayerOverlay } from "@/components/V2/HomeSections";
 
@@ -16,6 +17,7 @@ export default function StudioPage() {
   const [studio, setStudio] = useState(null);
   const [playing, setPlaying] = useState("");
 
+  const { t, ready } = useSiteText("studio");
   useEffect(() => {
     axios
       .get(`${API_BASE_URL}/studio/getstudio`)
@@ -23,7 +25,7 @@ export default function StudioPage() {
       .catch(() => setStudio({}));
   }, []);
 
-  if (!studio) return <Loading />;
+  if (!studio || !ready) return <Loading />;
 
   const hero = studio.hero || {};
   const advance = studio.advance || {};
@@ -33,21 +35,23 @@ export default function StudioPage() {
 
   return (
     <main className="bg-ink text-white">
-      <PageHeroV2 eyebrow="Studio" title={hero.title} description={hero.description} media={hero.bgImage} alt={hero.alt}>
+      <PageHeroV2 eyebrow={t("heroEyebrow", "Studio")} title={hero.title} description={hero.description} media={hero.bgImage} alt={hero.alt}>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button href="/creators">
-            Creator Space <ArrowIcon />
+          <Button href={t("button1Link", "/creators")}>
+            {t("button1Text", "Creator Space")} <ArrowIcon />
           </Button>
-          <Button href="/production" variant="secondary">
-            Our productions
-          </Button>
+          {t("button2Text", "Our productions") && (
+            <Button href={t("button2Link", "/production")} variant="secondary">
+              {t("button2Text", "Our productions")}
+            </Button>
+          )}
         </div>
       </PageHeroV2>
 
       {advance.title && (
         <section className="py-12 lg:py-16">
           <Container>
-            <SectionTitle eyebrow="FILM6 Studio" title={String(advance.title).trim()} sub={advance.description} align="center" />
+            <SectionTitle eyebrow={t("universesEyebrow", "FILM6 Studio")} title={String(advance.title).trim()} sub={advance.description} align="center" />
           </Container>
         </section>
       )}
@@ -97,14 +101,14 @@ export default function StudioPage() {
         </section>
       )}
 
-      <FeatureVideo data={studio.videos} eyebrow="Studio" />
-      <FeatureSplit eyebrow="Studio" data={studio.toplist} />
-      <FeatureSplit eyebrow="Worlds" data={studio.competate} reverse />
-      <FeatureSplit eyebrow="Genres" data={studio.toplist2} />
-      <FeatureVideo data={studio.videos2} eyebrow="Create" />
-      <FeatureSplit eyebrow="Open source" data={studio.competate2} reverse />
-      <FeatureSplit eyebrow="Science fiction" data={studio.toplist3} />
-      <FeatureSplit eyebrow="Animation" data={studio.competate3} reverse />
+      <FeatureVideo data={studio.videos} eyebrow={t("videosEyebrow", "Studio")} />
+      <FeatureSplit eyebrow={t("toplistEyebrow", "Studio")} data={studio.toplist} />
+      <FeatureSplit eyebrow={t("competateEyebrow", "Worlds")} data={studio.competate} reverse />
+      <FeatureSplit eyebrow={t("toplist2Eyebrow", "Genres")} data={studio.toplist2} />
+      <FeatureVideo data={studio.videos2} eyebrow={t("videos2Eyebrow", "Create")} />
+      <FeatureSplit eyebrow={t("competate2Eyebrow", "Open source")} data={studio.competate2} reverse />
+      <FeatureSplit eyebrow={t("toplist3Eyebrow", "Science fiction")} data={studio.toplist3} />
+      <FeatureSplit eyebrow={t("competate3Eyebrow", "Animation")} data={studio.competate3} reverse />
       <PresentFilmBand />
       {playing && <PlayerOverlay youtubeUrl={playing} onClose={() => setPlaying("")} />}
     </main>
