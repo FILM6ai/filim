@@ -53,7 +53,7 @@ export const HeroV2 = ({ hero = {}, featured: fromVideos, onPlay }) => {
         className='absolute inset-0'
         style={{
           background:
-            'linear-gradient(90deg, rgba(7,8,12,.92) 0%, rgba(7,8,12,.55) 45%, rgba(7,8,12,.15) 100%), linear-gradient(0deg, rgba(7,8,12,1) 0%, rgba(7,8,12,0) 35%)',
+            'linear-gradient(90deg, rgba(7,8,12,.76) 0%, rgba(7,8,12,.38) 45%, rgba(7,8,12,.03) 100%), linear-gradient(0deg, rgba(7,8,12,1) 0%, rgba(7,8,12,0) 28%)',
         }}
       />
       <Container className='relative flex min-h-[100svh] flex-col justify-end pb-16 pt-32 lg:pb-24'>

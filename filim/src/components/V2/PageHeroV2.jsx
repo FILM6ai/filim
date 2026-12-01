@@ -22,7 +22,7 @@ const PageHeroV2 = ({ eyebrow, title, description, media, alt = '', children }) 
           className='absolute inset-0'
           style={{
             background:
-              'linear-gradient(90deg, rgba(7,8,12,.9) 0%, rgba(7,8,12,.45) 55%, rgba(7,8,12,.2) 100%), linear-gradient(0deg, rgba(7,8,12,1) 0%, rgba(7,8,12,0) 45%)',
+              'linear-gradient(90deg, rgba(7,8,12,.75) 0%, rgba(7,8,12,.3) 55%, rgba(7,8,12,.06) 100%), linear-gradient(0deg, rgba(7,8,12,1) 0%, rgba(7,8,12,0) 35%)',
           }}
         />
       )}
