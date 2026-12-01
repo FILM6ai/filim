@@ -64,10 +64,15 @@ const VideoSection = ({ resource, pageName, path = "videosection", intro }) => {
 
   // Accepts whatever form of YouTube link gets pasted - the address bar, the
   // Share button, an embed URL, or just the 11-character id - and stores the one
-  // form the website can put in an iframe.
+  // form the website can put in an iframe. Bunny Stream links work too (the
+  // "Video play URL" player.mediadelivery.net/play/... or the embed link) and
+  // are stored as Bunny's embed address.
   const toEmbedUrl = (input) => {
     const trimmed = (input || "").trim();
     if (!trimmed) return "";
+
+    const bunny = trimmed.match(/(?:player|iframe)\.mediadelivery\.net\/(?:play|embed)\/(\d+)\/([0-9a-f-]{36})/i);
+    if (bunny) return `https://iframe.mediadelivery.net/embed/${bunny[1]}/${bunny[2]}`;
 
     const patterns = [
       /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
@@ -96,7 +101,7 @@ const VideoSection = ({ resource, pageName, path = "videosection", intro }) => {
     // show nothing after saving.
     const embedUrl = toEmbedUrl(youtubeUrl);
     if (embedUrl === null) {
-      toast.error("That is not a YouTube link - paste the URL from the address bar", { containerId });
+      toast.error("That is not a YouTube or Bunny link - paste the YouTube address, or Bunny's \"Video play URL\"", { containerId });
       return;
     }
 
@@ -127,7 +132,11 @@ const VideoSection = ({ resource, pageName, path = "videosection", intro }) => {
       toast.success("Video section saved", { containerId });
     } catch (error) {
       console.error("Failed to save video section:", error);
-      toast.error("Save failed", { containerId });
+      // Say why: the usual reason is a video over Cloudinary's size limit.
+      const reason = /too large|file size/i.test(error?.message || "")
+        ? "The video file is too big to upload (Cloudinary's limit is 100MB). Upload it to Bunny and paste its link instead."
+        : `Save failed${error?.message ? `: ${error.message}` : ""}`;
+      toast.error(reason, { containerId });
     } finally {
       setSaving(false);
     }
@@ -165,7 +174,7 @@ const VideoSection = ({ resource, pageName, path = "videosection", intro }) => {
       </h1>
       <p className="text-sm text-gray-600 mt-1">
         {intro ||
-          "Paste a YouTube link to show a video on this page. Leave it empty and the section does not appear on the website at all."}
+          "Paste a YouTube or Bunny link to show a video on this page. Leave it empty and the section does not appear on the website at all."}
       </p>
 
       {loading ? (
@@ -173,10 +182,10 @@ const VideoSection = ({ resource, pageName, path = "videosection", intro }) => {
       ) : (
         <>
           <div className="mt-6 border border-yellow-400 p-4">
-            <h2 className="text-black font-semibold mb-2">YOUTUBE VIDEO URL</h2>
+            <h2 className="text-black font-semibold mb-2">YOUTUBE OR BUNNY VIDEO URL</h2>
             <input
               type="text"
-              placeholder="https://www.youtube.com/watch?v=XXXXXXXXXXX"
+              placeholder="YouTube link, or Bunny Video play URL (https://player.mediadelivery.net/play/...)"
               className="border border-black px-3 py-2 outline-0 w-full"
               value={youtubeUrl}
               onChange={(e) => setYoutubeUrl(e.target.value)}
@@ -215,7 +224,7 @@ const VideoSection = ({ resource, pageName, path = "videosection", intro }) => {
                 Or upload a video
               </span>
               <span className="text-xs text-gray-600">
-                Used only if no YouTube link is set
+                Used only if no video link is set
               </span>
             </label>
             <input

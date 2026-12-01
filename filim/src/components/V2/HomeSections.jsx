@@ -34,6 +34,18 @@ const embedSrc = (url, autoplay = true) => {
 const lastOf = (value) => (Array.isArray(value) ? value.filter(Boolean).at(-1) : value) || '';
 const firstOf = (value) => (Array.isArray(value) ? value.filter(Boolean)[0] : value) || '';
 
+// Uploaded videos as every browser can play them. Videos straight from a Mac
+// are often HEVC .mov, which only Safari plays: Cloudinary re-encodes them on
+// request to 1080p H.264 .mp4 (same helper as waimf.org). An .mp4 is left as
+// uploaded; the original stays as the fallback <source>.
+const CLOUDINARY_VIDEO = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/)(.*?)(\.[a-z0-9]+)?$/i;
+export const videoSources = (url) => {
+  const src = String(url || '');
+  const m = src.match(CLOUDINARY_VIDEO);
+  if (!m || /^[a-z]{1,3}_[^/]*\//.test(m[2]) || /^\.mp4$/i.test(m[3] || '')) return [src];
+  return [`${m[1]}vc_h264,c_limit,w_1920,q_auto:best/${m[2]}.mp4`, src];
+};
+
 const isVideoUrl = (url) => /\/video\/upload\/|\.(mp4|webm|mov)(\?|$)/i.test(String(url || ''));
 
 /* ---------------------------------------------------------------- hero -- */
@@ -338,7 +350,11 @@ export const FeatureVideo = ({ data, eyebrow = 'Production' }) => {
               allowFullScreen
             />
           ) : (
-            <video src={mp4} controls playsInline className='absolute inset-0 h-full w-full object-cover' />
+            <video controls playsInline preload='metadata' className='absolute inset-0 h-full w-full object-cover'>
+              {videoSources(mp4).map((src) => (
+                <source key={src} src={src} />
+              ))}
+            </video>
           )}
         </div>
       </Container>
