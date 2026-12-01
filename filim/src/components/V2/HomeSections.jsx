@@ -115,7 +115,7 @@ export const PresentFilmBand = () => (
           <div>
             <Eyebrow>Creator space</Eyebrow>
             <h2 className='mt-5 font-display text-[40px] font-bold leading-[1] text-white sm:text-[58px] lg:text-[72px]'>
-              Present your <span className='text-ice drop-shadow-[0_0_24px_rgba(70,194,255,0.45)]'>film.</span>
+              Present your <span className='text-ice drop-shadow-[0_0_24px_rgba(140,184,212,0.45)]'>film.</span>
             </h2>
             <p className='mt-5 max-w-[52ch] font-body text-[16px] leading-[1.7] text-white/65'>
               A few minutes, no risk. Selected films join FILM6, the WAIMF festival and our opportunities for
@@ -199,7 +199,7 @@ export const FeatureVideo = ({ data, eyebrow = 'Production' }) => {
               <button type='button' onClick={() => setPlaying(true)} className='group absolute inset-0' aria-label={`Play ${data.title || 'video'}`}>
                 <img src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`} alt='' className='h-full w-full object-cover opacity-85 transition-opacity group-hover:opacity-100' />
                 <span className='absolute inset-0 flex items-center justify-center'>
-                  <span className='flex h-20 w-20 items-center justify-center rounded-full bg-ice text-ink shadow-[0_0_40px_rgba(70,194,255,0.5)] transition-transform group-hover:scale-110'>
+                  <span className='flex h-20 w-20 items-center justify-center rounded-full bg-ice text-ink shadow-[0_0_40px_rgba(140,184,212,0.5)] transition-transform group-hover:scale-110'>
                     <PlayIcon className='h-7 w-7 translate-x-0.5' />
                   </span>
                 </span>

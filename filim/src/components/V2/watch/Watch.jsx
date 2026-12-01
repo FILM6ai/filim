@@ -124,7 +124,7 @@ export const FilmCard = ({ film }) => (
     <div className='relative aspect-video overflow-hidden rounded-[14px] border border-white/10 bg-panel'>
       <Poster film={film} alt={film.title} className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]' />
       <div className='absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/35' />
-      <span className='absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 scale-75 items-center justify-center rounded-full bg-ice text-ink opacity-0 shadow-[0_0_30px_rgba(70,194,255,.5)] transition-all duration-300 group-hover:scale-100 group-hover:opacity-100'>
+      <span className='absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 scale-75 items-center justify-center rounded-full bg-ice text-ink opacity-0 shadow-[0_0_30px_rgba(140,184,212,.5)] transition-all duration-300 group-hover:scale-100 group-hover:opacity-100'>
         <PlayIcon className='h-5 w-5 translate-x-0.5' />
       </span>
       {film.duration && (
