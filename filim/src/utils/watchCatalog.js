@@ -81,7 +81,9 @@ export const loadCatalog = async () => {
 
   const panelFilms =
     filmsRes.status === 'fulfilled'
-      ? (filmsRes.value.data?.films || []).filter((f) => f.published !== false).map((f) => normalise(f, 'film6tv', libraryId, cdnHost))
+      ? (filmsRes.value.data?.films || [])
+          .filter((f) => f.published !== false)
+          .map((f) => ({ ...normalise(f, 'film6tv', libraryId, cdnHost), panelFeatured: Boolean(f.featured) }))
       : [];
 
   // WAIMF winners: award = laurel, filmmaker = by. The Grand Prix and the first
@@ -141,6 +143,8 @@ export const loadCatalog = async () => {
     if (f.category === BUNNY_IMPORT_ROW) f.category = WINNERS_ROW;
     f.featured = f.featured || winner.featured;
     f.rank = winner.rank;
+    // Kept as a fallback poster if the Bunny cover cannot be loaded.
+    f.youtubeId = f.youtubeId || winner.youtubeId;
   }
   const remainingWinners = winners.filter((w) => !merged.has(w.id));
 
@@ -166,11 +170,12 @@ export const loadCatalog = async () => {
   for (const name of order) if (groups.has(name)) rows.push([name, groups.get(name)]), groups.delete(name);
   for (const entry of groups) rows.push(entry);
 
-  // Featured in the header: films ticked in the panel, then the top winners.
-  const featured = films
-    .filter((f) => f.featured)
-    .sort((a, b) => (a.source === 'film6tv' && a.rank === undefined ? -1 : 0) - (b.source === 'film6tv' && b.rank === undefined ? -1 : 0) || (a.rank ?? 999) - (b.rank ?? 999))
-    .slice(0, 6);
+  // Featured in the header: the films ticked "Featured" in the panel (Pages >
+  // FILM6 TV) and only those, in award order - tick one film and the header
+  // shows just that film. Nothing ticked: the top WAIMF winners.
+  const byRank = (a, b) => (a.rank ?? 999) - (b.rank ?? 999);
+  const ticked = films.filter((f) => f.panelFeatured).sort(byRank);
+  const featured = (ticked.length ? ticked : films.filter((f) => f.featured).sort(byRank)).slice(0, 6);
 
   return { films, rows, featured: featured.length ? featured : films.slice(0, 1), settings };
 };

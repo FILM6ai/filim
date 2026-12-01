@@ -13,7 +13,11 @@ const YT_SIZES = ['maxresdefault', 'sddefault', 'hqdefault'];
 
 export const Poster = ({ film, className = '', alt = '' }) => {
   const [step, setStep] = useState(0);
-  const custom = film.source === 'film6tv' && film.poster && !/i\.ytimg\.com/.test(film.poster) ? film.poster : '';
+  // A panel/Bunny poster that fails to load (e.g. a cover renamed in Bunny
+  // before the next import) falls back to the YouTube still when there is one.
+  const [customFailed, setCustomFailed] = useState(false);
+  const customUrl = film.source === 'film6tv' && film.poster && !/i\.ytimg\.com/.test(film.poster) ? film.poster : '';
+  const custom = customFailed && film.youtubeId ? '' : customUrl;
   const src = custom || (film.youtubeId ? `https://i.ytimg.com/vi/${film.youtubeId}/${YT_SIZES[step]}.jpg` : film.poster);
   return (
     <img
@@ -24,7 +28,10 @@ export const Poster = ({ film, className = '', alt = '' }) => {
       onLoad={(e) => {
         if (!custom && film.youtubeId && e.currentTarget.naturalWidth <= 120 && step < YT_SIZES.length - 1) setStep(step + 1);
       }}
-      onError={() => !custom && step < YT_SIZES.length - 1 && setStep(step + 1)}
+      onError={() => {
+        if (custom) setCustomFailed(true);
+        else if (step < YT_SIZES.length - 1) setStep(step + 1);
+      }}
     />
   );
 };
