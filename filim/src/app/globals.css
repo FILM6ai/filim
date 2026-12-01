@@ -277,3 +277,12 @@ h1,h2,h3,h4,h5,h6{
 }
 .v2-marquee { animation: v2-marquee 45s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .v2-marquee { animation: none; } }
+
+/* FILM6 V2 Watch: slow zoom on the header still, text rising in, rows without scrollbars. */
+@keyframes v2-kenburns { from { transform: scale(1.02); } to { transform: scale(1.12); } }
+.v2-kenburns { animation: v2-kenburns 9s ease-out forwards; }
+@keyframes v2-fadeup { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.v2-fadeup { animation: v2-fadeup .8s ease-out both; }
+.v2-noscrollbar { scrollbar-width: none; }
+.v2-noscrollbar::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { .v2-kenburns, .v2-fadeup { animation: none; } }
