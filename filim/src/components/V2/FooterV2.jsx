@@ -16,7 +16,7 @@ const COLUMNS = [
   {
     title: 'Create',
     links: [
-      { name: 'Creator Portal', href: '/creators' },
+      { name: 'Creator Space', href: '/creators' },
       { name: 'Present your film', href: '/creators' },
       { name: 'Studio', href: '/studio' },
     ],
@@ -24,7 +24,7 @@ const COLUMNS = [
   {
     title: 'Watch',
     links: [
-      { name: 'FILM6 Watch', href: '/watch' },
+      // FILM6 Watch: hidden until the filmmakers' permissions are in (1 Dec).
       { name: 'Production', href: '/production' },
       { name: 'WAIMF Selection', href: 'https://www.waimf.org/selection' },
     ],

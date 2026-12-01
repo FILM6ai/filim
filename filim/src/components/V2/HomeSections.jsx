@@ -53,11 +53,12 @@ export const HeroV2 = ({ hero = {}, featured }) => {
               </p>
             )}
             <div className='mt-9 flex flex-wrap gap-3'>
-              <Button href='/watch'>
-                <PlayIcon /> Watch FILM6
-              </Button>
-              <Button href='/creators' variant='secondary'>
+              {/* "Watch FILM6" comes back here when Watch goes public. */}
+              <Button href='/creators'>
                 Present your film <ArrowIcon />
+              </Button>
+              <Button href='/production' variant='secondary'>
+                <PlayIcon /> Our productions
               </Button>
             </div>
           </div>
@@ -112,12 +113,12 @@ export const PresentFilmBand = () => (
         <div className='pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-ice/20 blur-[100px]' />
         <div className='relative grid items-center gap-10 lg:grid-cols-[1.4fr_.6fr]'>
           <div>
-            <Eyebrow>Creator portal</Eyebrow>
+            <Eyebrow>Creator space</Eyebrow>
             <h2 className='mt-5 font-display text-[40px] font-bold leading-[1] text-white sm:text-[58px] lg:text-[72px]'>
               Present your <span className='text-ice drop-shadow-[0_0_24px_rgba(70,194,255,0.45)]'>film.</span>
             </h2>
             <p className='mt-5 max-w-[52ch] font-body text-[16px] leading-[1.7] text-white/65'>
-              A few minutes, no risk. Selected films join FILM6 Watch, the WAIMF festival and our opportunities for
+              A few minutes, no risk. Selected films join FILM6, the WAIMF festival and our opportunities for
               creators.
             </p>
           </div>

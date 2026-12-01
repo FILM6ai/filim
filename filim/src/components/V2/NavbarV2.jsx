@@ -9,10 +9,12 @@ import { useFooterData, socialLink } from './useFooterData';
 
 // FILM6 V2 menu bar (Dec 2026). The menu Francois set in the V2 brief:
 // HOME - WATCH - STUDIO - PRODUCTION - FESTIVAL - NEWS. Contact moved to the
-// footer. "Present your film" is the one call to action, on every page.
+// footer. The button on the right is CREATOR SPACE (Francois, 1 Dec).
 const LINKS = [
   { name: 'Home', href: '/' },
-  { name: 'Watch', href: '/watch' },
+  // WATCH stays out of the menu until Francois has the filmmakers' written
+  // permission (1 Dec). The page works at /watch; put this line back then.
+  // { name: 'Watch', href: '/watch' },
   { name: 'Studio', href: '/studio' },
   { name: 'Production', href: '/production' },
   { name: 'Festival', href: '/WAIMF/festival' },
@@ -83,7 +85,7 @@ const NavbarV2 = () => {
             href='/creators'
             className='rounded-full bg-ice px-5 py-2.5 font-body text-[12px] font-bold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-white'
           >
-            Present your film
+            Creator Space
           </Link>
         </div>
 
@@ -116,7 +118,7 @@ const NavbarV2 = () => {
             href='/creators'
             className='mt-6 flex justify-center rounded-full bg-ice px-5 py-3.5 font-body text-[13px] font-bold uppercase tracking-[0.14em] text-ink'
           >
-            Present your film
+            Creator Space
           </Link>
           <div className='mt-6 flex justify-center gap-6 text-white/70'>
             {socials.map(({ label, href, Icon }) => (

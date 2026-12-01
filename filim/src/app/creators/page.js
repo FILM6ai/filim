@@ -19,13 +19,13 @@ export default function CreatorsPage() {
       <section className='relative overflow-hidden pt-36 pb-16 lg:pt-44 lg:pb-24'>
         <div className='pointer-events-none absolute -left-40 top-10 h-[420px] w-[420px] rounded-full bg-ice/15 blur-[120px]' />
         <Container className='relative'>
-          <Eyebrow>Creator portal · opening soon</Eyebrow>
+          <Eyebrow>Creator space · opening soon</Eyebrow>
           <h1 className='mt-6 max-w-[16ch] font-display text-[46px] font-bold leading-[0.98] sm:text-[68px] lg:text-[84px]'>
             Present your <span className='text-ice'>film.</span>
           </h1>
           <p className='mt-6 max-w-[54ch] font-body text-[17px] leading-[1.7] text-white/70'>
-            The FILM6 Creator Portal is where AI filmmakers present their work to us. Selected films join FILM6 Watch,
-            the WAIMF festival and our opportunities for creators.
+            The FILM6 Creator Space is where AI filmmakers present their work to us. Selected films join FILM6, the
+            WAIMF festival and our opportunities for creators.
           </p>
           <div className='mt-9 flex flex-wrap gap-3'>
             <Button href='https://filmfreeway.com/WAIMF'>
