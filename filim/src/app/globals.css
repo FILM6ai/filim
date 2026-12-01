@@ -286,3 +286,19 @@ h1,h2,h3,h4,h5,h6{
 .v2-noscrollbar { scrollbar-width: none; }
 .v2-noscrollbar::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: reduce) { .v2-kenburns, .v2-fadeup { animation: none; } }
+
+/* FILM6 V2 article pages: the editor stores colours inline (mostly black on
+   transparent), which would vanish on the dark page. Text follows the page;
+   links take the accent. */
+.v2-article .ql-editor,
+.v2-article .ql-editor * { color: rgba(255, 255, 255, 0.84) !important; background-color: transparent !important; }
+.v2-article .ql-editor h1, .v2-article .ql-editor h2, .v2-article .ql-editor h3,
+.v2-article .ql-editor h1 *, .v2-article .ql-editor h2 *, .v2-article .ql-editor h3 * { color: #fff !important; }
+.v2-article .ql-editor a, .v2-article .ql-editor a * { color: #69BDE9 !important; }
+.v2-article .ql-editor { font-size: 17px; line-height: 1.8; }
+.v2-article .listen-bar { background: #0E1015; border-color: rgba(255, 255, 255, 0.1); }
+.v2-article .listen-bar p { color: #fff; }
+.v2-article .listen-bar button[aria-label^="Reading speed"],
+.v2-article .listen-bar button[aria-label^="Voice"] { color: #fff; border-color: rgba(255, 255, 255, 0.2); }
+.v2-article .ql-editor { font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif; }
+.v2-article .ql-editor h1, .v2-article .ql-editor h2, .v2-article .ql-editor h3 { font-family: var(--font-syne), var(--font-inter), sans-serif; }
