@@ -25,7 +25,7 @@ export const Button = ({ href = '#', children, variant = 'primary', className = 
     'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-body text-[14px] font-semibold transition-all duration-200';
   const look =
     variant === 'primary'
-      ? 'bg-ice text-ink hover:bg-white shadow-[0_8px_30px_rgba(140,184,212,0.28)]'
+      ? 'bg-ice text-ink hover:bg-white shadow-[0_8px_30px_rgba(105,189,233,0.28)]'
       : 'border border-white/20 text-white hover:border-white/60 hover:bg-white/5';
   if (onClick) {
     return (

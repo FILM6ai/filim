@@ -17,7 +17,7 @@ export default {
         panel: '#0E1015',
         line: '#22252C',
         mist: '#A8ADBD',
-        ice: '#8CB8D4', // soft steel blue of the logo's 6 (Francois, 1 Dec; was #46C2FF)
+        ice: '#69BDE9', // midway between the first #46C2FF and the logo-soft #8CB8D4 (Francois, 1 Dec)
         heading: '#2D4A68',
         paragaraph: "#333333",
         buttonColor: '#228FFF',
