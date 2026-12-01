@@ -56,6 +56,15 @@ const normalise = (film, source, bunnyLibraryId, cdnHost = '') => {
 };
 
 const WINNERS_ROW = 'WAIMF 2026 Winners';
+const BUNNY_IMPORT_ROW = 'New on FILM6';
+
+// Bunny titles come from the uploaded file names ("AZUL POST", "KEV POST 1"):
+// the post-production suffix is not part of the title.
+const cleanTitle = (title) => String(title || '').replace(/\s+post(\s*\d+)?\s*$/i, '').trim();
+
+// Letters and digits only, for matching a Bunny upload to its WAIMF entry
+// ("AZUL" -> "Azul Cobalto", "ANOTHER ONE BITES" -> "Another One Bites The Dust").
+const titleKey = (title) => cleanTitle(title).toLowerCase().replace(/[^a-z0-9]+/g, '');
 const ORIGINALS_ROW = 'FILM6 Originals';
 
 export const loadCatalog = async () => {
@@ -97,7 +106,8 @@ export const loadCatalog = async () => {
         'waimf',
         libraryId,
       ),
-    );
+    )
+    .map((w, i) => ({ ...w, rank: i }));
 
   const home = homeRes.status === 'fulfilled' ? homeRes.value.data?.home?.[0] : null;
   const originals = [home?.videos, home?.videos2]
@@ -110,7 +120,31 @@ export const loadCatalog = async () => {
       ),
     );
 
-  const all = [...panelFilms, ...winners, ...originals].filter((f) => f.title && f.player);
+  // A Bunny film that is a WAIMF winner becomes ONE film: the winner's title,
+  // filmmaker and award, playing from Bunny. Anything the panel changed on
+  // the film (synopsis, its own row, featured) still wins.
+  const merged = new Set();
+  for (const f of panelFilms) {
+    if (f.provider !== 'bunny') continue;
+    f.title = cleanTitle(f.title);
+    const key = titleKey(f.title);
+    const winner =
+      key.length >= 3 &&
+      winners.find((w) => !merged.has(w.id) && (titleKey(w.title) === key || titleKey(w.title).startsWith(key)));
+    if (!winner) continue;
+    merged.add(winner.id);
+    f.title = winner.title;
+    f.slug = winner.slug;
+    f.by = f.by || winner.by;
+    f.laurels = f.laurels.length ? f.laurels : winner.laurels;
+    f.edition = f.edition || winner.edition;
+    if (f.category === BUNNY_IMPORT_ROW) f.category = WINNERS_ROW;
+    f.featured = f.featured || winner.featured;
+    f.rank = winner.rank;
+  }
+  const remainingWinners = winners.filter((w) => !merged.has(w.id));
+
+  const all = [...panelFilms, ...remainingWinners, ...originals].filter((f) => f.title && f.player);
 
   // One film per slug: a WAIMF winner later added in the panel shows once.
   const seen = new Set();
@@ -123,12 +157,20 @@ export const loadCatalog = async () => {
     if (!groups.has(f.category)) groups.set(f.category, []);
     groups.get(f.category).push(f);
   }
+  // The winners row keeps the award order (Grand Prix first), whether a film
+  // plays from Bunny or YouTube.
+  if (groups.has(WINNERS_ROW)) {
+    groups.get(WINNERS_ROW).sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
+  }
   const rows = [];
   for (const name of order) if (groups.has(name)) rows.push([name, groups.get(name)]), groups.delete(name);
   for (const entry of groups) rows.push(entry);
 
-  const panelFeatured = panelFilms.filter((f) => f.featured && f.player);
-  const featured = (panelFeatured.length ? panelFeatured : films.filter((f) => f.featured)).slice(0, 6);
+  // Featured in the header: films ticked in the panel, then the top winners.
+  const featured = films
+    .filter((f) => f.featured)
+    .sort((a, b) => (a.source === 'film6tv' && a.rank === undefined ? -1 : 0) - (b.source === 'film6tv' && b.rank === undefined ? -1 : 0) || (a.rank ?? 999) - (b.rank ?? 999))
+    .slice(0, 6);
 
   return { films, rows, featured: featured.length ? featured : films.slice(0, 1), settings };
 };
