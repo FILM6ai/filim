@@ -10,12 +10,16 @@ import { Field, Notice, SubmitButton, StatusBadge, inputClass } from './fields';
 // The creator's own space once logged in: their films and where each one
 // stands, the "Present your film" form, their profile and password.
 
+// Order and first tab as Francois asked (1 Dec): Profile first.
 const TABS = [
+  ['profile', 'Profile'],
   ['films', 'My films'],
   ['present', 'Present a film'],
-  ['profile', 'Profile'],
   ['password', 'Password'],
 ];
+
+// "9" -> "9 min"; anything already written out stays as typed.
+const showDuration = (d) => (/^\d+$/.test(String(d || '').trim()) ? `${String(d).trim()} min` : d);
 
 const EMPTY_FILM = { title: '', duration: '', releaseDate: '', logline: '', reviewLink: '', reviewPassword: '' };
 
@@ -110,7 +114,7 @@ const FilmList = ({ films, onEdit, onWithdraw, onPresent }) => {
             <div className='min-w-0'>
               <h3 className='font-display text-[22px] font-semibold leading-tight'>{f.title}</h3>
               <p className='mt-1 font-body text-[13px] text-white/50'>
-                {[f.duration, f.releaseDate, `sent ${new Date(f.createdAt).toLocaleDateString()}`].filter(Boolean).join(' · ')}
+                {[showDuration(f.duration), f.releaseDate, `sent ${new Date(f.createdAt).toLocaleDateString()}`].filter(Boolean).join(' · ')}
               </p>
             </div>
             <StatusBadge status={f.status} />
@@ -302,7 +306,7 @@ const CreatorSpace = () => {
   const router = useRouter();
   const [creator, setCreator] = useState(null);
   const [films, setFilms] = useState([]);
-  const [tab, setTab] = useState('films');
+  const [tab, setTab] = useState('profile');
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState('');
 
@@ -387,7 +391,7 @@ const CreatorSpace = () => {
               key={key}
               type='button'
               onClick={() => go(key)}
-              className={`-mb-px shrink-0 border-b-2 px-4 py-3 font-body text-[14px] font-semibold transition-colors ${
+              className={`-mb-px shrink-0 border-b-2 px-4 py-3 font-body text-[14px] font-semibold outline-none transition-colors focus-visible:text-ice ${
                 tab === key ? 'border-ice text-white' : 'border-transparent text-white/50 hover:text-white'
               }`}
             >
