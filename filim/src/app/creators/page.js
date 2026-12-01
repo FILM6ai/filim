@@ -3,12 +3,13 @@
 import { Container, Eyebrow, Button, ArrowIcon } from '@/components/V2/ui';
 import { useSiteText } from '@/components/V2/useSiteText';
 import Loading from '@/components/faq/Loading';
+import { useHasSession } from '@/utils/creatorApi';
 
 // CREATOR SPACE (FILM6 V2). Where "Present your film" leads: filmmakers
-// present their films to join the FILM6 streaming catalogue. For now this page
-// explains it; the sign-up, profiles and the "Present your film" form come
-// here next. Every text is editable in the admin (New design texts > Creator
-// Space); the defaults below are what shows until then.
+// present their films to join the FILM6 streaming catalogue. This page
+// explains it and leads to sign-up (/creators/join) or log-in; the space
+// itself is /creators/space. Every text is editable in the admin (New design
+// texts > Creator Space); the defaults below are what shows until then.
 const STEPS = [
   ['01', 'Create your profile', 'Photo, short bio and your links: your page as a creator on FILM6.'],
   ['02', 'Present your film', 'Title, duration, logline and a link to watch it. That is all we need to review it.'],
@@ -18,14 +19,15 @@ const STEPS = [
 
 export default function CreatorsPage() {
   const { t, ready } = useSiteText('creators');
+  const loggedIn = useHasSession();
   if (!ready) return <Loading />;
-  const button2 = t('button2Text', '');
+  const button2 = t('button2Text', 'Log in');
   return (
     <main className='bg-ink text-white'>
       <section className='relative overflow-hidden pt-36 pb-16 lg:pt-44 lg:pb-24'>
         <div className='pointer-events-none absolute -left-40 top-10 h-[420px] w-[420px] rounded-full bg-ice/15 blur-[120px]' />
         <Container className='relative'>
-          <Eyebrow>{t('eyebrow', 'Creator space · opening soon')}</Eyebrow>
+          <Eyebrow>{t('eyebrow', 'Creator space')}</Eyebrow>
           <h1 className='mt-6 max-w-[16ch] font-display text-[46px] font-bold leading-[0.98] sm:text-[68px] lg:text-[84px]'>
             {t('title', 'Present your')} <span className='text-ice'>{t('titleAccent', 'film.')}</span>
           </h1>
@@ -36,13 +38,21 @@ export default function CreatorsPage() {
             )}
           </p>
           <div className='mt-9 flex flex-wrap gap-3'>
-            <Button href={t('button1Link', '/contact')}>
-              {t('button1Text', 'Present your film')} <ArrowIcon />
-            </Button>
-            {button2 && (
-              <Button href={t('button2Link', '/contact')} variant='secondary'>
-                {button2}
+            {loggedIn ? (
+              <Button href='/creators/space'>
+                Go to my space <ArrowIcon />
               </Button>
+            ) : (
+              <>
+                <Button href={t('button1Link', '/creators/join')}>
+                  {t('button1Text', 'Present your film')} <ArrowIcon />
+                </Button>
+                {button2 && (
+                  <Button href={t('button2Link', '/creators/login')} variant='secondary'>
+                    {button2}
+                  </Button>
+                )}
+              </>
             )}
           </div>
         </Container>

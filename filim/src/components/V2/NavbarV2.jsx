@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { FaInstagram, FaTiktok, FaXTwitter, FaYoutube } from 'react-icons/fa6';
 import { useFooterData, socialLink } from './useFooterData';
+import { useHasSession } from '@/utils/creatorApi';
 
 // FILM6 V2 menu bar (Dec 2026). The menu Francois set in the V2 brief:
 // HOME - WATCH - STUDIO - PRODUCTION - FESTIVAL - NEWS. Contact moved to the
@@ -27,6 +28,8 @@ const isActive = (pathname, href) =>
 const NavbarV2 = () => {
   const pathname = usePathname() || '/';
   const footer = useFooterData();
+  // Logged-in creators go straight to their space.
+  const creatorHref = useHasSession() ? '/creators/space' : '/creators';
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
 
@@ -82,7 +85,7 @@ const NavbarV2 = () => {
             ))}
           </div>
           <Link
-            href='/creators'
+            href={creatorHref}
             className='rounded-full bg-ice px-5 py-2.5 font-body text-[12px] font-bold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-white'
           >
             Creator Space
@@ -115,7 +118,7 @@ const NavbarV2 = () => {
             ))}
           </nav>
           <Link
-            href='/creators'
+            href={creatorHref}
             className='mt-6 flex justify-center rounded-full bg-ice px-5 py-3.5 font-body text-[13px] font-bold uppercase tracking-[0.14em] text-ink'
           >
             Creator Space
