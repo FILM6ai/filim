@@ -36,6 +36,10 @@ const FilmSchema = new mongoose.Schema(
     // Bunny's per-video GUID. The library id lives once in the FILM6 TV
     // settings rather than being repeated on every film.
     bunnyVideoId: { type: String, default: "" },
+    // The cover picked in Bunny (Bunny names a custom thumbnail file, e.g.
+    // "thumbnail_ab12.jpg"; empty = Bunny's default thumbnail.jpg). Refreshed
+    // by "Import films from Bunny".
+    bunnyThumbnail: { type: String, default: "" },
 
     // Which festival and edition selected this film, e.g. "WAIMF 2026".
     // One field doing three jobs: it prints the laurel on the film, it groups a

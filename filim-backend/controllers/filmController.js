@@ -347,9 +347,27 @@ export const importFromBunny = async (req, res) => {
       if (items.length < 100) break;
     }
 
-    const existing = new Set(
-      (await filmSchema.find({ provider: "bunny" }).select("bunnyVideoId").lean()).map((f) => f.bunnyVideoId),
-    );
+    const existingFilms = await filmSchema.find({ provider: "bunny" }).select("bunnyVideoId bunnyThumbnail").lean();
+    const existing = new Set(existingFilms.map((f) => f.bunnyVideoId));
+
+    // The cover chosen in Bunny: only a plain file name is kept.
+    const thumbOf = (v) => {
+      const name = String(v?.thumbnailFileName || "").trim();
+      return /^[A-Za-z0-9._-]{1,120}$/.test(name) && name !== "thumbnail.jpg" ? name : "";
+    };
+
+    // Films already here: pick up a cover changed in Bunny since.
+    let coversUpdated = 0;
+    const byGuid = new Map(videos.filter((v) => v?.guid).map((v) => [v.guid, v]));
+    for (const f of existingFilms) {
+      const v = byGuid.get(f.bunnyVideoId);
+      if (!v) continue;
+      const thumb = thumbOf(v);
+      if (thumb !== (f.bunnyThumbnail || "")) {
+        await filmSchema.updateOne({ _id: f._id }, { $set: { bunnyThumbnail: thumb } });
+        coversUpdated += 1;
+      }
+    }
 
     // Bunny status 4 = finished encoding (3 = still processing, 5 = failed).
     let created = 0;
@@ -371,6 +389,7 @@ export const importFromBunny = async (req, res) => {
         slug: slugify(title),
         provider: "bunny",
         bunnyVideoId: v.guid,
+        bunnyThumbnail: thumbOf(v),
         duration: bunnyMinutes(v.length),
         category: "New on FILM6",
         published: true,
@@ -384,6 +403,7 @@ export const importFromBunny = async (req, res) => {
       created,
       processing,
       failed,
+      coversUpdated,
       alreadyThere: videos.length - created - processing - failed,
     });
   } catch (error) {

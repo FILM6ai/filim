@@ -37,7 +37,9 @@ export const isPlayable = (film, bunnyLibraryId) =>
 export const filmPoster = (film, bunnyLibraryId, cdnHost = "") => {
   if (film?.poster) return film.poster;
   if (film?.provider === "bunny" && bunnyLibraryId && film.bunnyVideoId) {
-    return `https://${cdnHost || `vz-${bunnyLibraryId}.b-cdn.net`}/${film.bunnyVideoId}/thumbnail.jpg`;
+    // The cover picked in Bunny if there is one, else Bunny's default still.
+    const file = /^[A-Za-z0-9._-]{1,120}$/.test(film.bunnyThumbnail || "") ? film.bunnyThumbnail : "thumbnail.jpg";
+    return `https://${cdnHost || `vz-${bunnyLibraryId}.b-cdn.net`}/${film.bunnyVideoId}/${file}`;
   }
   // YouTube's still is derivable from the id already stored in the embed URL.
   const match = String(film?.youtubeUrl || "").match(
