@@ -32,6 +32,12 @@ const secretKey = () => {
   return crypto.createHash('sha256').update(`film6-auth-v1|${seed}`).digest();
 };
 
+// A separate key for another kind of token (the Creator Space), derived from
+// the same secret. A token signed with it can never pass as an admin token,
+// and an admin token can never pass as one of those.
+export const deriveKey = (purpose) =>
+  crypto.createHmac('sha256', secretKey()).update(String(purpose)).digest();
+
 // ---------------------------------------------------------------------------
 // Passwords
 // ---------------------------------------------------------------------------

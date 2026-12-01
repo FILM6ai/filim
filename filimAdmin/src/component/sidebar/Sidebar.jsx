@@ -112,6 +112,12 @@ const menuItems = [
     subMenu: [], // no sub-menu, so should route
   },
   {
+    label: 'Creator Space',
+    icon: <FaShoppingCart size={20} className='mr-3 text-white' />,
+    link: '/creators',
+    subMenu: [],
+  },
+  {
     label: 'Registrations',
     icon: <FaShoppingCart size={20} className='mr-3 text-white' />,
     link: '/registrations',

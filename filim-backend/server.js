@@ -18,6 +18,7 @@ import footerRouter from "./routes/footerRoute.js";
 import metaRouter from "./routes/metaRoute.js";
 import faqRoute from "./routes/faqRoute.js";
 import siteTextRoute from "./routes/siteTextRoute.js";
+import { creatorRoute, creatorAdminRoute } from "./routes/creatorRoute.js";
 import termRoute from "./routes/termRoute.js";
 import emailRoute from "./routes/emailRoute.js";
 import registrationRoute from './routes/registrationRoute.js';
@@ -80,6 +81,8 @@ const gate = protect();
 app.use((req, res, next) => {
   // The account endpoints do their own, always-on checking.
   if (normalisePath(req.path).startsWith("/api/auth/")) return next();
+  // The Creator Space checks the creator's own token (middlewere/creatorAuth.js).
+  if (normalisePath(req.path).startsWith("/api/creator/")) return next();
 
   const path = normalisePath(req.path);
   const isWrite = !["GET", "HEAD", "OPTIONS"].includes(req.method);
@@ -105,6 +108,8 @@ app.use("/api", footerRouter);
 app.use("/api", metaRouter);
 app.use("/api/faq", faqRoute);
 app.use("/api/sitetext", siteTextRoute);
+app.use("/api/creator", creatorRoute);
+app.use("/api/creatoradmin", creatorAdminRoute);
 app.use("/api/term", termRoute);
 app.use("/api/", emailRoute);
 app.use('/api', registrationRoute);
