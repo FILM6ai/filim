@@ -7,6 +7,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { BACKEND_URL } from "@/utils/backend";
 import { uploadToCloudinary } from "@/utils/cloudinaryUpload";
 import Catalogue from "./Catalogue";
+import RowsManager from "./RowsManager";
 
 // The FILM6 TV catalogue editor.
 //
@@ -342,6 +343,7 @@ const Films = () => {
             </div>
           </div>
 
+          <RowsManager films={films} settings={settings} base={base} containerId={containerId} reload={load} />
           <Catalogue
             films={films}
             settings={settings}

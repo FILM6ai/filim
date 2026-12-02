@@ -23,7 +23,6 @@ const PageSettings = () => {
   const [hasBunnyKey, setHasBunnyKey] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState("");
-  const [rowOrder, setRowOrder] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -41,7 +40,6 @@ const PageSettings = () => {
         setBunnyLibraryId(s.bunnyLibraryId || "");
         setBunnyCdnHost(s.bunnyCdnHost || "");
         setHasBunnyKey(Boolean(s.hasBunnyKey));
-        setRowOrder((s.rowOrder || []).join(", "));
       } catch (error) {
         console.error("Failed to load FILM6 TV settings:", error);
         toast.error("Could not load the page settings", { containerId });
@@ -62,12 +60,8 @@ const PageSettings = () => {
         bunnyLibraryId,
         bunnyCdnHost,
         ...(bunnyApiKey.trim() ? { bunnyApiKey: bunnyApiKey.trim() } : {}),
-        // Typed as a comma separated list because that is how someone thinks
-        // about the order of rows on a page.
-        rowOrder: rowOrder
-          .split(",")
-          .map((row) => row.trim())
-          .filter(Boolean),
+        // The row order is saved from "Rows on Watch" above (RowsManager), so
+        // this save leaves it alone.
       });
       toast.success("Page saved", { containerId });
       if (bunnyApiKey.trim()) {
@@ -243,20 +237,6 @@ const PageSettings = () => {
               featured). Pressing it again adds new uploads and picks up any cover (thumbnail) you
               changed in Bunny since.
             </p>
-          </div>
-
-          <div className="mt-6 border border-yellow-400 p-4">
-            <h2 className="text-black font-semibold mb-2">ORDER OF THE ROWS</h2>
-            <p className="text-sm text-gray-600 mb-2">
-              Comma separated, top to bottom. Any row not listed appears after
-              these, so nothing disappears if you forget one.
-            </p>
-            <input
-              className={input}
-              placeholder="Featured, Short Films, Trailers"
-              value={rowOrder}
-              onChange={(e) => setRowOrder(e.target.value)}
-            />
           </div>
 
           <button
