@@ -6,6 +6,7 @@ export const PROJECT_STATUSES = ['under_review', 'shortlisted', 'funded', 'not_s
 export const PROJECT_FORMATS = ['short', 'feature', 'series', 'documentary', 'music_video', 'other'];
 export const PROJECT_STAGES = ['development', 'pre_production', 'production', 'post_production'];
 export const PROJECT_CURRENCIES = ['EUR', 'USD', 'GBP'];
+export const PROJECT_ORIENTATIONS = ['horizontal', 'vertical'];
 
 const CreatorProjectSchema = new mongoose.Schema(
   {
@@ -18,6 +19,10 @@ const CreatorProjectSchema = new mongoose.Schema(
     genre: { type: String, default: '', trim: true, maxlength: 80 },
     format: { type: String, enum: PROJECT_FORMATS, default: 'feature' },
     stage: { type: String, enum: PROJECT_STAGES, default: 'development' },
+    // Picture format: horizontal (16:9, cinema/TV) or vertical (9:16, mobile).
+    orientation: { type: String, enum: PROJECT_ORIENTATIONS, default: 'horizontal' },
+    // How long the production takes, as the creator writes it ("3 months").
+    productionDuration: { type: String, default: '', trim: true, maxlength: 60 },
     currency: { type: String, enum: PROJECT_CURRENCIES, default: 'EUR' },
     totalBudget: { type: Number, default: 0, min: 0 },
     amountSought: { type: Number, default: 0, min: 0 },

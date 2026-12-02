@@ -5,7 +5,7 @@ import { ArrowIcon } from '../ui';
 import { creatorApi, errorMessage, uploadCreatorImage } from '@/utils/creatorApi';
 import { Field, Notice, SubmitButton, inputClass } from './fields';
 
-// "My projects" in the Creator Space: projects presented to FILM6 for
+// "Project funding" in the Creator Space: projects presented to FILM6 for
 // funding - a more detailed form than "Present your film", and a status FILM6
 // sets from the admin (under review / shortlisted / funded / not selected).
 
@@ -24,6 +24,10 @@ const STAGES = [
   ['post_production', 'Post-production'],
 ];
 const CURRENCIES = ['EUR', 'USD', 'GBP'];
+const ORIENTATIONS = [
+  ['horizontal', 'Horizontal (16:9)'],
+  ['vertical', 'Vertical (9:16)'],
+];
 const label = (list, key) => list.find(([k]) => k === key)?.[1] || key;
 
 const STATUS = {
@@ -54,6 +58,8 @@ const EMPTY = {
   genre: '',
   format: 'feature',
   stage: 'development',
+  orientation: 'horizontal',
+  productionDuration: '',
   currency: 'EUR',
   totalBudget: '',
   amountSought: '',
@@ -152,10 +158,16 @@ const ProjectForm = ({ initial, onSaved, onCancel }) => {
       </Field>
 
       <div className='grid gap-5 sm:grid-cols-3'>
-        <Field label='Format'>{select('format', FORMATS)}</Field>
-        <Field label='Stage'>{select('stage', STAGES)}</Field>
+        <Field label='Type'>{select('format', FORMATS)}</Field>
+        <Field label='Format'>{select('orientation', ORIENTATIONS)}</Field>
         <Field label='Genre' hint='e.g. Sci-fi, Drama'>
           <input className={inputClass} value={p.genre} onChange={set('genre')} maxLength={80} />
+        </Field>
+      </div>
+      <div className='grid gap-5 sm:grid-cols-2'>
+        <Field label='Stage'>{select('stage', STAGES)}</Field>
+        <Field label='Production duration' hint='e.g. 3 months, 6 weeks'>
+          <input className={inputClass} value={p.productionDuration} onChange={set('productionDuration')} maxLength={60} />
         </Field>
       </div>
 
@@ -244,7 +256,7 @@ const Projects = () => {
       <Notice kind='ok'>{notice}</Notice>
       <div className='flex flex-wrap items-center justify-between gap-4'>
         <p className='max-w-[52ch] font-body text-[14px] leading-[1.7] text-white/55'>
-          Looking for funding for your next film? Present your project to FILM6: synopsis, poster, trailer and budget.
+          Looking for funding for your next film? Present your project to FILM6: synopsis, poster, trailer, budget and production plan.
         </p>
         <button
           type='button'
@@ -278,7 +290,9 @@ const Projects = () => {
                 <div className='min-w-0'>
                   <h3 className='font-display text-[22px] font-semibold leading-tight'>{p.title}</h3>
                   <p className='mt-1 font-body text-[13px] text-white/50'>
-                    {[label(FORMATS, p.format), label(STAGES, p.stage), p.genre].filter(Boolean).join(' · ')}
+                    {[label(FORMATS, p.format), label(ORIENTATIONS, p.orientation).replace(/ \(.*\)/, ''), label(STAGES, p.stage), p.genre, p.productionDuration && `${p.productionDuration} production`]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </p>
                 </div>
                 <Badge status={p.status} />

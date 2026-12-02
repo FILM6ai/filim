@@ -83,7 +83,16 @@ const ProjectCard = ({ project, onChanged }) => {
             <div>
               <h3 className="text-lg font-bold text-black">{project.title}</h3>
               <p className="text-sm text-gray-600">
-                {[FORMAT[project.format], STAGE[project.stage], project.genre, `sent ${new Date(project.createdAt).toLocaleDateString()}`].filter(Boolean).join(" · ")}
+                {[
+                  FORMAT[project.format],
+                  project.orientation === "vertical" ? "Vertical 9:16" : "Horizontal 16:9",
+                  STAGE[project.stage],
+                  project.genre,
+                  project.productionDuration && `${project.productionDuration} production`,
+                  `sent ${new Date(project.createdAt).toLocaleDateString()}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             </div>
             <span className={`text-xs font-semibold px-2 py-1 ${COLOR[project.status]}`}>{LABEL[project.status]}</span>

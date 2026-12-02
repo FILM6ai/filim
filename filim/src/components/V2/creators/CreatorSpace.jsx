@@ -16,7 +16,7 @@ const TABS = [
   ['profile', 'Profile'],
   ['films', 'My films'],
   ['present', 'Present a film'],
-  ['projects', 'My projects'],
+  ['projects', 'Project funding'],
   ['password', 'Password'],
 ];
 

@@ -1,7 +1,7 @@
 // CREATOR SPACE - project funding: creators present a project (synopsis,
 // poster, trailer, budget...) and FILM6 reviews it from the admin.
 import CreatorProject, {
-  PROJECT_STATUSES, PROJECT_FORMATS, PROJECT_STAGES, PROJECT_CURRENCIES,
+  PROJECT_STATUSES, PROJECT_FORMATS, PROJECT_STAGES, PROJECT_CURRENCIES, PROJECT_ORIENTATIONS,
 } from '../modles/creatorProject.js';
 
 const MAX_PENDING = 10;
@@ -31,6 +31,8 @@ export const publicProject = (p) => ({
   genre: p.genre,
   format: p.format,
   stage: p.stage,
+  orientation: p.orientation || 'horizontal',
+  productionDuration: p.productionDuration || '',
   currency: p.currency,
   totalBudget: p.totalBudget,
   amountSought: p.amountSought,
@@ -77,6 +79,8 @@ const readProject = (body, creatorId) => {
       genre: text(body.genre, 80),
       format: PROJECT_FORMATS.includes(body.format) ? body.format : 'other',
       stage: PROJECT_STAGES.includes(body.stage) ? body.stage : 'development',
+      orientation: PROJECT_ORIENTATIONS.includes(body.orientation) ? body.orientation : 'horizontal',
+      productionDuration: text(body.productionDuration, 60),
       currency: PROJECT_CURRENCIES.includes(body.currency) ? body.currency : 'EUR',
       totalBudget: amount(body.totalBudget),
       amountSought: amount(body.amountSought),
