@@ -383,7 +383,7 @@ const CreatorSpace = () => {
               key={key}
               type='button'
               onClick={() => go(key)}
-              className={`-mb-px shrink-0 border-b-2 px-4 py-3 font-body text-[14px] font-semibold outline-none transition-colors focus-visible:text-ice ${
+              className={`-mb-px shrink-0 border-b-2 px-4 py-3 font-body text-[13px] font-semibold uppercase tracking-[0.14em] outline-none transition-colors focus-visible:text-ice ${
                 tab === key ? 'border-ice text-white' : 'border-transparent text-white/50 hover:text-white'
               }`}
             >
