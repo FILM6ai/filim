@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { BACKEND_URL } from "@/utils/backend";
+import ProjectReview from "./ProjectReview";
 
 // CREATOR SPACE review (FILM6 V2): the films filmmakers present on film6.ai
 // and their accounts. Changing a status (and the optional message) is what the
@@ -242,13 +243,16 @@ const CreatorReview = () => {
       <ToastContainer containerId={containerId} position="top-right" autoClose={3000} />
       <h1 className="text-2xl font-bold text-black">Creator Space</h1>
       <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-        Films presented by creators on film6.ai/creators. Set the status (and an optional message): the creator sees it in
-        their space.
+        Films and funding projects presented by creators on film6.ai/creators. Set the status (and an optional message): the
+        creator sees it in their space.
       </p>
 
       <div className="mt-5 flex gap-2">
         <button type="button" className={tab(view === "films")} onClick={() => setView("films")}>
           Films
+        </button>
+        <button type="button" className={tab(view === "projects")} onClick={() => setView("projects")}>
+          Projects (funding)
         </button>
         <button type="button" className={tab(view === "creators")} onClick={() => setView("creators")}>
           Creators
@@ -257,6 +261,8 @@ const CreatorReview = () => {
 
       {view === "creators" ? (
         <Creators />
+      ) : view === "projects" ? (
+        <ProjectReview />
       ) : (
         <>
           <div className="mt-5 flex flex-wrap gap-2">

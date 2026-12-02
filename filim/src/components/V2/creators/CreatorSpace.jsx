@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Container, Eyebrow, ArrowIcon } from '../ui';
-import { creatorApi, errorMessage, getToken, logout, setToken } from '@/utils/creatorApi';
+import { creatorApi, errorMessage, getToken, logout, setToken, uploadCreatorImage } from '@/utils/creatorApi';
+import Projects from './Projects';
 import { Field, Notice, SubmitButton, StatusBadge, inputClass } from './fields';
 
 // The creator's own space once logged in: their films and where each one
@@ -15,6 +16,7 @@ const TABS = [
   ['profile', 'Profile'],
   ['films', 'My films'],
   ['present', 'Present a film'],
+  ['projects', 'My projects'],
   ['password', 'Password'],
 ];
 
@@ -170,23 +172,13 @@ const Profile = ({ creator, onSaved }) => {
 
   const upload = async (file) => {
     if (!file) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return setError('Please choose a JPG, PNG or WebP picture.');
-    if (file.size > 8 * 1024 * 1024) return setError('Please choose a picture under 8 MB.');
     setUploading(true);
     setError('');
     try {
-      const { data: s } = await creatorApi('post', '/photo-signature');
-      const body = new FormData();
-      body.append('file', file);
-      for (const k of ['api_key', 'timestamp', 'signature', 'folder', 'allowed_formats', 'transformation']) {
-        body.append(k, k === 'api_key' ? s.apiKey : s[k]);
-      }
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${s.cloudName}/image/upload`, { method: 'POST', body });
-      const json = await res.json();
-      if (!res.ok || !json.secure_url) throw new Error(json?.error?.message || 'upload failed');
-      setP((prev) => ({ ...prev, photo: json.secure_url }));
-    } catch {
-      setError('The photo could not be uploaded. Please try another picture.');
+      const url = await uploadCreatorImage(file);
+      setP((prev) => ({ ...prev, photo: url }));
+    } catch (err) {
+      setError(err.message || 'The photo could not be uploaded. Please try another picture.');
     } finally {
       setUploading(false);
     }
@@ -412,6 +404,7 @@ const CreatorSpace = () => {
               ))}
             {tab === 'present' && <FilmForm onSaved={saved} />}
             {tab === 'profile' && <Profile creator={creator} onSaved={setCreator} />}
+            {tab === 'projects' && <Projects />}
             {tab === 'password' && <Password />}
           </div>
 
@@ -419,9 +412,9 @@ const CreatorSpace = () => {
             <div className='rounded-[22px] border border-white/10 bg-panel p-6'>
               <h2 className='font-display text-[18px] font-semibold'>How it works</h2>
               <ol className='mt-4 space-y-3 font-body text-[14px] leading-[1.6] text-white/60'>
-                <li><span className='text-ice'>1.</span> Present your film with a link to watch it.</li>
-                <li><span className='text-ice'>2.</span> Our team reviews it for the FILM6 streaming catalogue.</li>
-                <li><span className='text-ice'>3.</span> The status changes here: accepted or not selected.</li>
+                <li><span className='text-ice'>1.</span> Present a film with a link to watch it, or a project for funding.</li>
+                <li><span className='text-ice'>2.</span> Our team reviews it.</li>
+                <li><span className='text-ice'>3.</span> You follow its status here, with our message.</li>
               </ol>
             </div>
             <div className='rounded-[22px] border border-white/10 bg-gradient-to-br from-[#0F1A22] to-panel p-6'>
