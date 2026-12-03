@@ -199,6 +199,20 @@
      "text": "The latest version will be published on the FILM6 website, together with its revision date. Users are encouraged to review this Policy periodically."
     }
    ]
+  },
+  {
+   "num": "11",
+   "title": "Contact",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "For any question about this Privacy Policy or to exercise your rights, please contact FILM6 at: contact@film6.ai"
+    },
+    {
+     "type": "p",
+     "text": "You can also reach us through the contact page on the FILM6 website."
+    }
+   ]
   }
  ]
 }

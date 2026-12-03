@@ -8,13 +8,13 @@ import { Container, Eyebrow } from '../ui';
 // Turns references to other FILM6 policies and the contact email into links.
 const linkify = (text, selfHref = '') => {
   const parts = [];
-  const re = /(contact@film6\.ai|Copyright and DMCA Policy|Copyright Policy|FILM6 Terms of Use|FILM6 Privacy Policy|Privacy Policy)/g;
+  const re = /(contact@film6\.ai|contact page|Copyright and DMCA Policy|Copyright Policy|FILM6 Terms of Use|FILM6 Privacy Policy|Privacy Policy)/g;
   let last = 0;
   let m;
   while ((m = re.exec(text))) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     const t = m[0];
-    const href = t === 'contact@film6.ai' ? 'mailto:contact@film6.ai' : /Copyright/.test(t) ? '/copyright' : /Privacy/.test(t) ? '/privacy' : '/terms';
+    const href = t === 'contact@film6.ai' ? 'mailto:contact@film6.ai' : t === 'contact page' ? '/contact' : /Copyright/.test(t) ? '/copyright' : /Privacy/.test(t) ? '/privacy' : '/terms';
     // A document does not link to itself.
     if (href === selfHref) parts.push(t);
     else if (href.startsWith('mailto:')) parts.push(<a key={m.index} href={href} className='text-ice hover:underline'>{t}</a>);
