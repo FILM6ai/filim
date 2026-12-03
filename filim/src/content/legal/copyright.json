@@ -1,0 +1,278 @@
+{
+ "title": "COPYRIGHT POLICY",
+ "subtitle": "Copyright Infringement, Notice and Takedown Procedure",
+ "updated": "December 3, 2026",
+ "intro": [
+  {
+   "type": "p",
+   "text": "FILM6 respects the intellectual property rights of filmmakers, production companies, copyright owners and other rights holders. We are committed to protecting creative works and ensuring that all content made available through the FILM6 platform is properly authorised."
+  },
+  {
+   "type": "p",
+   "text": "This Copyright and DMCA Policy establishes the procedures for reporting alleged copyright infringement, requesting the removal of unauthorised content and responding to copyright claims."
+  },
+  {
+   "type": "p",
+   "text": "This Policy applies to the FILM6 website, streaming catalogue, applications and associated services (collectively, the \"Platform\")."
+  }
+ ],
+ "sections": [
+  {
+   "num": "1",
+   "title": "Copyright Ownership and Content Rights",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "All films, videos, images, artwork, music, promotional materials and other creative works made available through FILM6 remain the property of their respective copyright owners and rights holders."
+    },
+    {
+     "type": "p",
+     "text": "FILM6 does not claim ownership of content submitted by filmmakers or production companies."
+    },
+    {
+     "type": "p",
+     "text": "Content is made available through FILM6 under the applicable licence, distribution agreement or other authorisation granted by the relevant rights holder."
+    },
+    {
+     "type": "p",
+     "text": "Users, filmmakers and third parties may not upload, reproduce, distribute, display or otherwise exploit copyrighted material through the Platform without the necessary rights, permissions or legal authorisation."
+    }
+   ]
+  },
+  {
+   "num": "2",
+   "title": "Reporting Copyright Infringement",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "If you believe that copyrighted material has been made available through FILM6 without your authorisation, you may submit a written copyright infringement notification."
+    },
+    {
+     "type": "p",
+     "text": "To enable us to investigate your claim, your notification should include:"
+    },
+    {
+     "type": "ol",
+     "items": [
+      "Identification of the copyrighted work: A description of the original work that you believe has been infringed. If multiple works are involved, you may provide a representative list",
+      "Identification of the allegedly infringing material: The title of the film or content concerned and its location on the FILM6 Platform, including the relevant URL or page link where available",
+      "Your contact information: Your full name, company or organisation (if applicable), postal address, telephone number and email address",
+      "Authority to act: A statement confirming that you are the copyright owner or are authorised to act on behalf of the copyright owner",
+      "Good-faith declaration: A statement confirming that you have a good-faith belief that the use of the material in question is not authorised by the copyright owner, its representative or the law",
+      "Accuracy declaration: A statement confirming that the information provided is accurate and, under penalty of perjury, that you are authorised to act on behalf of the copyright owner",
+      "Signature: Your physical or electronic signature"
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Incomplete notifications may delay the investigation and processing of your request."
+    }
+   ]
+  },
+  {
+   "num": "3",
+   "title": "Where to Send a Copyright Notice",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Copyright infringement notifications should be sent to:"
+    },
+    {
+     "type": "p",
+     "text": "Email: contact@film6.ai"
+    },
+    {
+     "type": "p",
+     "text": "Subject: Copyright Infringement"
+    },
+    {
+     "type": "p",
+     "text": "Upon receiving a valid notification, FILM6 will review the complaint and take appropriate action in accordance with applicable copyright laws."
+    }
+   ]
+  },
+  {
+   "num": "4",
+   "title": "Review and Removal of Content",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "FILM6 takes copyright complaints seriously and will investigate notifications in good faith."
+    },
+    {
+     "type": "p",
+     "text": "Where a notification is valid and the material appears to infringe copyright, FILM6 may:"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Temporarily disable access to the material while investigating the claim",
+      "Remove or permanently disable access to the allegedly infringing content where appropriate",
+      "Contact the relevant filmmaker, uploader, rights holder or other responsible party",
+      "Request additional documentation or evidence concerning ownership or licensing rights",
+      "Take further action where necessary to prevent continued infringement"
+     ]
+    },
+    {
+     "type": "p",
+     "text": "FILM6 will act expeditiously in response to valid copyright notifications, taking into account the circumstances and applicable legal requirements."
+    }
+   ]
+  },
+  {
+   "num": "5",
+   "title": "Counter-Notification Procedure",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "If content has been removed or access has been disabled following a copyright complaint, the affected filmmaker or content provider may submit a counter-notification if they believe that the removal resulted from a mistake or misidentification."
+    },
+    {
+     "type": "p",
+     "text": "A counter-notification should include:"
+    },
+    {
+     "type": "ol",
+     "items": [
+      "Identification of the material that was removed or disabled and its location before removal",
+      "The full name, postal address, telephone number and email address of the person submitting the counter-notification",
+      "A statement, under penalty of perjury, that the person has a good-faith belief that the material was removed or disabled as a result of a mistake or misidentification",
+      "Consent to the jurisdiction of the appropriate US Federal District Court, as required under the DMCA, and acceptance of service of process from the original complainant or their authorised representative",
+      "The physical or electronic signature of the person submitting the counter-notification"
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Counter-notifications should be sent to the Copyright Department using the contact details provided above."
+    },
+    {
+     "type": "p",
+     "text": "Where the DMCA counter-notification procedure applies, FILM6 will forward the counter-notification to the original complainant. Unless the complainant notifies FILM6 that they have initiated legal proceedings seeking a court order against the allegedly infringing activity, FILM6 may restore the material within the statutory period of no fewer than ten (10) and no more than fourteen (14) business days after receiving the counter-notification."
+    }
+   ]
+  },
+  {
+   "num": "6",
+   "title": "Repeat Copyright Infringement",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "FILM6 maintains a policy against repeated copyright infringement."
+    },
+    {
+     "type": "p",
+     "text": "Where a user, filmmaker, uploader or content provider repeatedly makes available material that infringes the rights of others, FILM6 reserves the right to:"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Remove the relevant content",
+      "Suspend or restrict access to the Platform",
+      "Terminate the relevant account or content-provider relationship",
+      "Refuse future submissions",
+      "Take any further action considered appropriate under applicable law"
+     ]
+    },
+    {
+     "type": "p",
+     "text": "FILM6 may also take action in cases involving clear or repeated evidence of unauthorised use of copyrighted material, even where no formal complaint has been received."
+    }
+   ]
+  },
+  {
+   "num": "7",
+   "title": "False or Misleading Copyright Claims",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Copyright notifications must be submitted in good faith."
+    },
+    {
+     "type": "p",
+     "text": "Knowingly submitting false, misleading or materially inaccurate copyright claims may expose the person submitting the notification to legal liability, including potential damages and legal costs."
+    },
+    {
+     "type": "p",
+     "text": "FILM6 reserves the right to take appropriate action in response to fraudulent or abusive copyright complaints."
+    }
+   ]
+  },
+  {
+   "num": "8",
+   "title": "Third-Party Content and Distribution",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "FILM6 may work with authorised distribution partners, streaming platforms, aggregators and other third-party service providers in connection with the distribution or exhibition of selected films."
+    },
+    {
+     "type": "p",
+     "text": "Any third-party distribution shall be subject to the applicable rights and authorisations granted by the relevant rights holders."
+    },
+    {
+     "type": "p",
+     "text": "FILM6 does not knowingly authorise the distribution or commercial exploitation of content beyond the scope of the rights granted to it."
+    },
+    {
+     "type": "p",
+     "text": "Where a copyright complaint concerns content distributed through an authorised third-party partner, FILM6 may coordinate with that partner to investigate the complaint and take appropriate corrective action."
+    }
+   ]
+  },
+  {
+   "num": "9",
+   "title": "Intellectual Property Protection and AI Training",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "FILM6 respects the intellectual property rights of filmmakers and content owners in relation to artificial intelligence technologies."
+    },
+    {
+     "type": "p",
+     "text": "Unless expressly authorised in a separate written agreement by the relevant rights holder, FILM6 does not grant permission for films or other protected content available through the Platform to be used for:"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Training or fine-tuning artificial intelligence or machine learning models",
+      "Creating AI training datasets",
+      "Developing or improving generative AI systems",
+      "Extracting or repurposing audiovisual content for AI training or model development"
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Any such use requires the explicit prior written authorisation of the relevant rights holder."
+    }
+   ]
+  },
+  {
+   "num": "10",
+   "title": "Policy Updates",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "FILM6 reserves the right to amend or update this Policy from time to time to reflect changes in applicable laws, regulations, technology or Platform operations."
+    },
+    {
+     "type": "p",
+     "text": "The latest version will be published on the FILM6 website, together with its effective date."
+    }
+   ]
+  },
+  {
+   "num": "11",
+   "title": "Applicable Law",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "This Policy shall be interpreted in accordance with applicable copyright and intellectual property laws, including, where applicable, the European Union copyright framework, the United States Digital Millennium Copyright Act (DMCA), and other relevant national legislation."
+    },
+    {
+     "type": "p",
+     "text": "Nothing in this Policy shall limit any rights or remedies available to copyright owners under applicable law."
+    }
+   ]
+  }
+ ]
+}

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Container, Eyebrow, ArrowIcon } from '../ui';
 import { creatorApi, errorMessage, getToken, logout, setToken, uploadCreatorImage } from '@/utils/creatorApi';
 import Projects from './Projects';
-import { Field, Notice, SubmitButton, StatusBadge, inputClass } from './fields';
+import { Field, Notice, SubmitButton, StatusBadge, TermsCheck, inputClass } from './fields';
 
 // The creator's own space once logged in: their films and where each one
 // stands, the "Present your film" form, their profile and password.
@@ -30,6 +30,7 @@ const EMPTY_FILM = { title: '', duration: '', releaseDate: '', logline: '', revi
 const FilmForm = ({ initial, onSaved, onCancel }) => {
   const editing = Boolean(initial?.id);
   const [film, setFilm] = useState({ ...EMPTY_FILM, ...(initial || {}) });
+  const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (key) => (e) => setFilm({ ...film, [key]: e.target.value });
@@ -41,7 +42,7 @@ const FilmForm = ({ initial, onSaved, onCancel }) => {
     try {
       const payload = Object.fromEntries(Object.keys(EMPTY_FILM).map((k) => [k, film[k] || '']));
       if (editing) await creatorApi('put', `/films/${initial.id}`, payload);
-      else await creatorApi('post', '/films', payload);
+      else await creatorApi('post', '/films', { ...payload, acceptedTerms: accepted });
       onSaved(editing ? 'Your changes are saved.' : 'Thank you! Your film is now under review. We will let you know here.');
     } catch (err) {
       setError(errorMessage(err));
@@ -77,6 +78,7 @@ const FilmForm = ({ initial, onSaved, onCancel }) => {
       <Field label='Password for the link' hint='Only if the link is password-protected.'>
         <input className={inputClass} value={film.reviewPassword} onChange={set('reviewPassword')} maxLength={100} autoComplete='off' />
       </Field>
+      {!editing && <TermsCheck checked={accepted} onChange={setAccepted} />}
       <Notice>{error}</Notice>
       <div className='flex flex-wrap items-center gap-3'>
         <SubmitButton busy={busy}>

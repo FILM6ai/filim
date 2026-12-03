@@ -32,6 +32,8 @@ const CreatorProjectSchema = new mongoose.Schema(
     status: { type: String, enum: PROJECT_STATUSES, default: 'under_review', index: true },
     message: { type: String, default: '', maxlength: 1500 },
     decidedAt: { type: Date, default: null },
+    // When the creator ticked "I agree to the Terms of Use".
+    acceptedTermsAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

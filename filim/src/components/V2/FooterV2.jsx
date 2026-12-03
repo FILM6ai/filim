@@ -43,7 +43,8 @@ const COLUMNS = [
       { name: 'News', href: '/news' },
       { name: 'Contact', href: '/contact' },
       { name: 'FAQ', href: '/faq' },
-      { name: 'Terms', href: '/terms' },
+      { name: 'Terms of Use', href: '/terms' },
+      { name: 'Copyright Policy', href: '/copyright' },
     ],
   },
 ];

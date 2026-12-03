@@ -64,7 +64,7 @@ const FilmCard = ({ film, onSaved, onDeleted }) => {
         <div>
           <h3 className="text-lg font-bold text-black">{film.title}</h3>
           <p className="text-sm text-gray-600">
-            {[film.duration, film.releaseDate && `released ${film.releaseDate}`, `sent ${fmt(film.createdAt)}`]
+            {[film.duration, film.releaseDate && `released ${film.releaseDate}`, `sent ${fmt(film.createdAt)}`, film.acceptedTermsAt && `Terms accepted ${fmt(film.acceptedTermsAt)}`]
               .filter(Boolean)
               .join(" · ")}
           </p>

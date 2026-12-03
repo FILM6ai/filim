@@ -17,6 +17,8 @@ const CreatorFilmSchema = new mongoose.Schema(
     // Written by FILM6, shown to the creator with the status.
     message: { type: String, default: '', maxlength: 1500 },
     decidedAt: { type: Date, default: null },
+    // When the creator ticked "I agree to the Terms of Use" (Terms 1.4).
+    acceptedTermsAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

@@ -48,3 +48,23 @@ export const StatusBadge = ({ status }) => {
     </span>
   );
 };
+
+// "Acceptance of Terms - Film Submission" (FILM6 Terms of Use, 1.4): ticked
+// before a new film or project can be sent.
+export const TermsCheck = ({ checked, onChange }) => (
+  <label className='flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-ink p-4'>
+    <input type='checkbox' checked={checked} onChange={(e) => onChange(e.target.checked)} required className='mt-1 h-4 w-4 shrink-0 accent-[#69BDE9]' />
+    <span className='font-body text-[13px] leading-[1.6] text-white/70'>
+      I confirm that I am the rights holder, or duly authorised by the rights holder, that the information I provide is accurate, and that
+      submission does not guarantee selection. I have read and agree to the{' '}
+      <a href='/terms' target='_blank' rel='noopener noreferrer' className='text-ice hover:underline'>
+        FILM6 Terms of Use
+      </a>{' '}
+      and the{' '}
+      <a href='/copyright' target='_blank' rel='noopener noreferrer' className='text-ice hover:underline'>
+        Copyright Policy
+      </a>
+      . Any streaming or distribution rights will be governed by a separate written agreement.
+    </span>
+  </label>
+);

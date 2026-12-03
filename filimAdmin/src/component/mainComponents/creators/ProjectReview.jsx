@@ -90,6 +90,7 @@ const ProjectCard = ({ project, onChanged }) => {
                   project.genre,
                   project.productionDuration && `${project.productionDuration} production`,
                   `sent ${new Date(project.createdAt).toLocaleDateString()}`,
+                  project.acceptedTermsAt && `Terms accepted ${new Date(project.acceptedTermsAt).toLocaleDateString()}`,
                 ]
                   .filter(Boolean)
                   .join(" · ")}

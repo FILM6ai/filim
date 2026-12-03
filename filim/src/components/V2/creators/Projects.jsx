@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowIcon } from '../ui';
 import { creatorApi, errorMessage, uploadCreatorImage } from '@/utils/creatorApi';
-import { Field, Notice, SubmitButton, inputClass } from './fields';
+import { Field, Notice, SubmitButton, TermsCheck, inputClass } from './fields';
 
 // "Project funding" in the Creator Space: projects presented to FILM6 for
 // funding - a more detailed form than "Present your film", and a status FILM6
@@ -73,6 +73,7 @@ const EMPTY = {
 const ProjectForm = ({ initial, onSaved, onCancel }) => {
   const editing = Boolean(initial?.id);
   const [p, setP] = useState({ ...EMPTY, ...(initial || {}) });
+  const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
@@ -99,7 +100,7 @@ const ProjectForm = ({ initial, onSaved, onCancel }) => {
     try {
       const payload = Object.fromEntries(Object.keys(EMPTY).map((k) => [k, p[k] ?? '']));
       if (editing) await creatorApi('put', `/projects/${initial.id}`, payload);
-      else await creatorApi('post', '/projects', payload);
+      else await creatorApi('post', '/projects', { ...payload, acceptedTerms: accepted });
       onSaved(editing ? 'Your changes are saved.' : 'Thank you! Your project is now under review. We will let you know here.');
     } catch (err) {
       setError(errorMessage(err));
@@ -195,6 +196,7 @@ const ProjectForm = ({ initial, onSaved, onCancel }) => {
         <input className={inputClass} value={p.pitchDeckUrl} onChange={set('pitchDeckUrl')} placeholder='https://' maxLength={500} />
       </Field>
 
+      {!editing && <TermsCheck checked={accepted} onChange={setAccepted} />}
       <Notice>{error}</Notice>
       <div className='flex flex-wrap items-center gap-3'>
         <SubmitButton busy={busy || uploading}>

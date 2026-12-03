@@ -62,6 +62,7 @@ const publicFilm = (f) => ({
   status: f.status,
   message: f.message,
   decidedAt: f.decidedAt,
+  acceptedTermsAt: f.acceptedTermsAt || null,
   createdAt: f.createdAt,
   updatedAt: f.updatedAt,
 });
@@ -260,6 +261,9 @@ export const presentFilm = async (req, res) => {
   try {
     const { film, error } = readFilm(req.body || {});
     if (error) return res.status(400).json({ success: false, message: error });
+    if (req.body?.acceptedTerms !== true) {
+      return res.status(400).json({ success: false, message: 'Please confirm that you agree to the Terms of Use.' });
+    }
 
     const [pending, total] = await Promise.all([
       CreatorFilm.countDocuments({ creator: req.creator._id, status: 'under_review' }),
@@ -270,7 +274,7 @@ export const presentFilm = async (req, res) => {
     }
     if (total >= MAX_FILMS) return res.status(429).json({ success: false, message: 'You have reached the maximum number of films.' });
 
-    const doc = await CreatorFilm.create({ ...film, creator: req.creator._id });
+    const doc = await CreatorFilm.create({ ...film, creator: req.creator._id, acceptedTermsAt: new Date() });
     return res.status(201).json({ success: true, film: publicFilm(doc) });
   } catch (error) {
     console.error('creator presentFilm:', error);

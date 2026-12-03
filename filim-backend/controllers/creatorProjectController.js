@@ -42,6 +42,7 @@ export const publicProject = (p) => ({
   status: p.status,
   message: p.message,
   decidedAt: p.decidedAt,
+  acceptedTermsAt: p.acceptedTermsAt || null,
   createdAt: p.createdAt,
   updatedAt: p.updatedAt,
 });
@@ -102,6 +103,9 @@ export const presentProject = async (req, res) => {
   try {
     const { project, error } = readProject(req.body || {}, req.creator._id);
     if (error) return res.status(400).json({ success: false, message: error });
+    if (req.body?.acceptedTerms !== true) {
+      return res.status(400).json({ success: false, message: 'Please confirm that you agree to the Terms of Use.' });
+    }
     const [pending, total] = await Promise.all([
       CreatorProject.countDocuments({ creator: req.creator._id, status: 'under_review' }),
       CreatorProject.countDocuments({ creator: req.creator._id }),
@@ -110,7 +114,7 @@ export const presentProject = async (req, res) => {
       return res.status(429).json({ success: false, message: `You already have ${MAX_PENDING} projects under review.` });
     }
     if (total >= MAX_PROJECTS) return res.status(429).json({ success: false, message: 'You have reached the maximum number of projects.' });
-    const doc = await CreatorProject.create({ ...project, creator: req.creator._id });
+    const doc = await CreatorProject.create({ ...project, creator: req.creator._id, acceptedTermsAt: new Date() });
     return res.status(201).json({ success: true, project: publicProject(doc) });
   } catch (error) {
     console.error('creator presentProject:', error);
