@@ -10,5 +10,5 @@ export const metadata = {
 };
 
 export default function TermsPage() {
-  return <LegalPage doc={doc} eyebrow='Terms' />;
+  return <LegalPage doc={doc} self='/terms' eyebrow='Terms' />;
 }

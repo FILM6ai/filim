@@ -6,40 +6,42 @@ import { Container, Eyebrow } from '../ui';
 // in src/content/legal/*.json, kept word for word as FILM6 provided it.
 
 // Turns references to other FILM6 policies and the contact email into links.
-const linkify = (text) => {
+const linkify = (text, selfHref = '') => {
   const parts = [];
-  const re = /(contact@film6\.ai|Copyright and DMCA Policy|Copyright Policy|FILM6 Terms of Use)/g;
+  const re = /(contact@film6\.ai|Copyright and DMCA Policy|Copyright Policy|FILM6 Terms of Use|FILM6 Privacy Policy|Privacy Policy)/g;
   let last = 0;
   let m;
   while ((m = re.exec(text))) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     const t = m[0];
-    if (t === 'contact@film6.ai') parts.push(<a key={m.index} href='mailto:contact@film6.ai' className='text-ice hover:underline'>{t}</a>);
-    else if (/Copyright/.test(t)) parts.push(<Link key={m.index} href='/copyright' className='text-ice hover:underline'>{t}</Link>);
-    else parts.push(<Link key={m.index} href='/terms' className='text-ice hover:underline'>{t}</Link>);
+    const href = t === 'contact@film6.ai' ? 'mailto:contact@film6.ai' : /Copyright/.test(t) ? '/copyright' : /Privacy/.test(t) ? '/privacy' : '/terms';
+    // A document does not link to itself.
+    if (href === selfHref) parts.push(t);
+    else if (href.startsWith('mailto:')) parts.push(<a key={m.index} href={href} className='text-ice hover:underline'>{t}</a>);
+    else parts.push(<Link key={m.index} href={href} className='text-ice hover:underline'>{t}</Link>);
     last = m.index + t.length;
   }
   if (last < text.length) parts.push(text.slice(last));
   return parts;
 };
 
-const Block = ({ b }) => {
+const Block = ({ b, self }) => {
   if (b.type === 'ul' || b.type === 'ol') {
     const Tag = b.type;
     return (
       <Tag className={`mt-4 space-y-2 pl-6 ${b.type === 'ol' ? 'list-decimal' : 'list-disc'} marker:text-ice/70`}>
         {b.items.map((it, i) => (
-          <li key={i} className='pl-1'>{linkify(it)}</li>
+          <li key={i} className='pl-1'>{linkify(it, self)}</li>
         ))}
       </Tag>
     );
   }
-  return <p className='mt-4'>{linkify(b.text)}</p>;
+  return <p className='mt-4'>{linkify(b.text, self)}</p>;
 };
 
 const anchor = (s, i) => (s.num ? `section-${s.num}` : `part-${i}`);
 
-const LegalPage = ({ doc, eyebrow = 'Legal' }) => (
+const LegalPage = ({ doc, eyebrow = 'Legal', self = '' }) => (
   <main className='bg-ink pb-24 pt-32 text-white lg:pt-40'>
     <Container>
       <Eyebrow>{eyebrow}</Eyebrow>
@@ -66,7 +68,7 @@ const LegalPage = ({ doc, eyebrow = 'Legal' }) => (
 
         <article className='max-w-[760px] font-body text-[15px] leading-[1.75] text-white/75'>
           {doc.intro.map((b, i) => (
-            <Block key={`intro-${i}`} b={b} />
+            <Block key={`intro-${i}`} b={b} self={self} />
           ))}
           {doc.sections.map((s, i) => (
             <section key={anchor(s, i)} id={anchor(s, i)} className='scroll-mt-28 border-t border-white/10 pt-8 mt-10 first:mt-8'>
@@ -75,7 +77,7 @@ const LegalPage = ({ doc, eyebrow = 'Legal' }) => (
                 {s.title}
               </h2>
               {s.blocks.map((b, j) => (
-                <Block key={j} b={b} />
+                <Block key={j} b={b} self={self} />
               ))}
             </section>
           ))}

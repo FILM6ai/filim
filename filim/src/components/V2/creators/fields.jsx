@@ -64,6 +64,10 @@ export const TermsCheck = ({ checked, onChange }) => (
       <a href='/copyright' target='_blank' rel='noopener noreferrer' className='text-ice hover:underline'>
         Copyright Policy
       </a>
+      , and I have read the{' '}
+      <a href='/privacy' target='_blank' rel='noopener noreferrer' className='text-ice hover:underline'>
+        Privacy Policy
+      </a>
       . Any streaming or distribution rights will be governed by a separate written agreement.
     </span>
   </label>

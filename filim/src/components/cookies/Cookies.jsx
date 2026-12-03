@@ -43,7 +43,7 @@ const Cookies = () => {
 
   if (!visible) return null;
 
-  const linkText = t("linkText", "Terms");
+  const linkText = t("linkText", "Privacy Policy");
 
   return (
     <div
@@ -62,7 +62,7 @@ const Cookies = () => {
           )}{" "}
           {linkText && (
             <Link
-              href={t("linkUrl", "/terms")}
+              href={t("linkUrl", "/privacy")}
               className="text-[#69BDE9] underline-offset-4 hover:underline"
             >
               {linkText}

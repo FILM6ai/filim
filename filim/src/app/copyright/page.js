@@ -8,5 +8,5 @@ export const metadata = {
 };
 
 export default function CopyrightPage() {
-  return <LegalPage doc={doc} eyebrow='Copyright' />;
+  return <LegalPage doc={doc} self='/copyright' eyebrow='Copyright' />;
 }
