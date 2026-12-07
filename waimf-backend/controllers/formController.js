@@ -100,3 +100,28 @@ export const deleteMultipleForms = async (req, res) => {
     res.status(500).json({ success: false, error: "Failed to delete forms" });
   }
 };
+
+
+// Admin menu badge: messages not seen yet.
+export const unreadFormCount = async (req, res) => {
+  try {
+    const unread = await formSchema.countDocuments({ readAt: null });
+    return res.status(200).json({ success: true, unread });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: "Could not count messages" });
+  }
+};
+
+// Marks messages as seen: { ids: [...] } or { all: true }.
+export const markFormsRead = async (req, res) => {
+  try {
+    const { ids, all } = req.body || {};
+    const filter = all === true
+      ? { readAt: null }
+      : { readAt: null, _id: { $in: (Array.isArray(ids) ? ids : []).filter((id) => /^[a-f0-9]{24}$/i.test(String(id))).slice(0, 1000) } };
+    const r = await formSchema.updateMany(filter, { $set: { readAt: new Date() } });
+    return res.status(200).json({ success: true, marked: r.modifiedCount || 0 });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: "Could not mark messages as read" });
+  }
+};

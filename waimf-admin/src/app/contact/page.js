@@ -1,5 +1,5 @@
 import Contact from '@/component/mainComponents/contact/Contact'
-import Form from '@/component/mainComponents/contact/Form'
+import Link from 'next/link'
 import MetaData from '@/component/mainComponents/contact/MetaData'
 import React from 'react'
 
@@ -8,7 +8,10 @@ const page = () => {
     <div className='pt-12'>
       <MetaData/>
         <Contact/>
-        <Form/>
+        <p className='mx-auto my-10 max-w-3xl text-center text-sm text-gray-600'>
+          Messages sent through the contact form are in{' '}
+          <Link href='/messages' className='underline'>Messages</Link> in the menu.
+        </p>
     </div>
   )
 }

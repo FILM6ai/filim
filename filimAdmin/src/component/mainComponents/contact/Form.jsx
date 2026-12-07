@@ -73,6 +73,9 @@ const Form = () => {
   const [error, setError] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
   const [deleting, setDeleting] = useState(false);
+  // Messages that were new when this page opened: tagged NEW for this visit,
+  // then marked as read so the menu badge clears.
+  const [newIds, setNewIds] = useState([]);
 
   const handleDeleteOne = async (id) => {
     if (!confirm("Are you sure you want to delete this submission?")) return;
@@ -118,6 +121,14 @@ const Form = () => {
       const response = await axios.get(
         `${BACKEND_URL}/api/form/getform`,
       );
+      const unread = response.data.forms.filter((f) => !f.readAt).map((f) => f._id);
+      setNewIds(unread);
+      if (unread.length) {
+        axios
+          .patch(`${BACKEND_URL}/api/form/read`, { ids: unread })
+          .then(() => window.dispatchEvent(new Event('admin-messages-read')))
+          .catch(() => {});
+      }
       setForms(
         [...response.data.forms].sort((a, b) => {
           if (!a.createdAt) return 1; // a ka createdAt nahi → a ko end mein bhejo
@@ -187,6 +198,9 @@ const Form = () => {
                   onChange={() => toggleSelect(form._id)}
                   className="w-4 h-4 cursor-pointer"
                 />
+                {newIds.includes(form._id) && (
+                  <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-xs font-bold text-black">NEW</span>
+                )}
                 <button
                   onClick={() => handleDeleteOne(form._id)}
                   className="text-red-500 hover:text-red-700 text-sm font-medium"

@@ -120,6 +120,12 @@ const menuItems = [
     subMenu: [],
   },
   {
+    label: 'Messages',
+    icon: <FaShoppingCart size={20} className='mr-3 text-white' />,
+    link: '/messages',
+    subMenu: [],
+  },
+  {
     label: 'Registrations',
     icon: <FaShoppingCart size={20} className='mr-3 text-white' />,
     link: '/registrations',
@@ -157,6 +163,27 @@ const Sidebar = ({ isOpen, toggleSidebar, user }) => {
     return () => {
       live = false;
       clearInterval(t);
+    };
+  }, [user]);
+
+  // Unread contact-form messages: badge on "Messages", refreshed every
+  // minute and right after the Contact page marks them as read.
+  const [unreadMsgs, setUnreadMsgs] = useState(0);
+  useEffect(() => {
+    if (!user) return undefined;
+    let live = true;
+    const load = () =>
+      axios
+        .get(`${BACKEND_URL}/api/form/unreadcount`)
+        .then(({ data }) => live && setUnreadMsgs(data?.unread || 0))
+        .catch(() => {});
+    load();
+    const t = setInterval(load, 60000);
+    window.addEventListener('admin-messages-read', load);
+    return () => {
+      live = false;
+      clearInterval(t);
+      window.removeEventListener('admin-messages-read', load);
     };
   }, [user]);
 
@@ -233,6 +260,14 @@ const Sidebar = ({ isOpen, toggleSidebar, user }) => {
                   >
                     {menu.label}
                   </span>
+                  {menu.link === '/messages' && unreadMsgs > 0 && (
+                    <span
+                      title={`${unreadMsgs} new message${unreadMsgs === 1 ? '' : 's'}`}
+                      className={`${isOpen ? 'ml-auto' : 'absolute right-2 top-1'} rounded-full bg-yellow-400 px-2 text-xs font-bold text-black`}
+                    >
+                      {unreadMsgs}
+                    </span>
+                  )}
                   {menu.link === '/creators' && pending > 0 && (
                     <span
                       title={`${pending} waiting for review`}
@@ -259,6 +294,7 @@ const Sidebar = ({ isOpen, toggleSidebar, user }) => {
                       <span className='text-white group-hover:text-white transition-all duration-300'>
                         {sub.label}
                       </span>
+
                     </div>
                   </Link>
                 ))}

@@ -8,6 +8,7 @@ const LINKS = [
   { href: '/waimf', label: 'WAIMF site', note: 'Header, winners, selection, jury, gallery, rules' },
   { href: '/blog', label: 'News articles', note: 'Write and edit news' },
   { href: '/contact', label: 'Contact page', note: 'The contact page content' },
+  { href: '/messages', label: 'Messages', note: 'Sent through the contact form' },
   { href: '/footer', label: 'Footer', note: 'Social links, partners, newsletter' },
   { href: '/menu', label: 'Menu', note: 'The navigation bar' },
   { href: '/registrations', label: 'Submissions', note: 'Film submissions received' },
