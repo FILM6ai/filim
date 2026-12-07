@@ -44,6 +44,12 @@ const Film6TvSchema = new mongoose.Schema(
     // The order the rows appear in on the page. A category not listed here
     // still renders, after these.
     rowOrder: [{ type: String }],
+    // Display names for rows: { "WAIMF 2026 Winners": "Festival Winners" }.
+    // Lets the automatic rows be renamed; panel rows are renamed by moving
+    // their films (admin > Rows on Watch).
+    rowLabels: { type: mongoose.Schema.Types.Mixed, default: {} },
+    // Rows not shown on Watch (their films stay in the catalogue).
+    hiddenRows: [{ type: String }],
   },
   { timestamps: true },
 );

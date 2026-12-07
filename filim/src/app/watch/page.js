@@ -26,7 +26,7 @@ export default function WatchPage() {
         <WatchHero films={catalog.featured} />
       ) : (
         <div className='pt-40 pb-16'>
-          <Container>
+          <Container full>
             <h1 className='font-display text-[48px] font-semibold'>FILM6 Watch</h1>
             <p className='mt-4 font-body text-white/60'>The first films are being added. Check back shortly.</p>
           </Container>
@@ -38,7 +38,7 @@ export default function WatchPage() {
         ))}
       </div>
       <section className='pb-24'>
-        <Container>
+        <Container full>
           <div className='flex flex-col items-start justify-between gap-6 rounded-[24px] border border-white/10 bg-panel px-8 py-10 sm:flex-row sm:items-center'>
             <div>
               <h2 className='font-display text-[28px] font-semibold'>Your film on FILM6 Watch?</h2>

@@ -5,8 +5,9 @@ import Link from 'next/link';
 // Shared pieces of the FILM6 V2 look (Dec 2026), benchmark filmsai.com:
 // near-black canvas, framed panels, Archivo Expanded headings, one ice-blue accent.
 
-export const Container = ({ children, className = '' }) => (
-  <div className={`mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12 ${className}`}>{children}</div>
+// `full`: edge to edge with side padding only (the Watch pages, 7 Dec).
+export const Container = ({ children, className = '', full = false }) => (
+  <div className={`mx-auto w-full ${full ? 'max-w-none' : 'max-w-[1320px]'} px-5 sm:px-8 lg:px-12 ${className}`}>{children}</div>
 );
 
 export const Eyebrow = ({ children, className = '' }) => (

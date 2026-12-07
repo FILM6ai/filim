@@ -4,13 +4,14 @@ import axios from "axios";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
-// ROWS ON WATCH: the order of the rows down the Watch page, set with up/down
-// buttons instead of typing names. A row is the "Row" of the films in it;
-// renaming one moves all its films to the new name.
+// ROWS ON WATCH: manage the rows down the Watch page - order (arrows), add a
+// new row, rename, hide/show and delete.
 //
-// Two rows are filled automatically by the website and cannot be renamed
-// here: the WAIMF winners (from the festival data) and FILM6 Originals (the
-// home page videos). They can still be placed anywhere in the order.
+// A panel row is the "Row" of the films in it, so renaming one moves all its
+// films to the new name, and deleting one moves its films to another row.
+// The two automatic rows (WAIMF winners from the festival data, FILM6
+// Originals from the home page videos) cannot be emptied or deleted: they are
+// renamed with a display name (rowLabels) and can be hidden.
 const AUTO_ROWS = ["WAIMF 2026 Winners", "FILM6 Originals"];
 // Bunny imports land in this row; on Watch, an imported film that is a WAIMF
 // winner joins the winners row instead.
@@ -27,21 +28,26 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
     return c;
   }, [films]);
 
+  // Every row: the saved order first (empty rows added here are kept), then
+  // rows that only exist through their films, then the automatic rows.
   const initial = useMemo(() => {
-    const present = new Set([...Object.keys(counts), ...AUTO_ROWS]);
-    const saved = (settings?.rowOrder || []).filter((r) => present.has(r));
-    const rest = [...present].filter((r) => !saved.includes(r));
-    // Rows not placed yet go where the website shows them: panel rows, then
-    // the winners, then the originals.
-    rest.sort((a, b) => AUTO_ROWS.indexOf(a) - AUTO_ROWS.indexOf(b));
-    return [...saved, ...rest];
+    const saved = (settings?.rowOrder || []).filter(Boolean);
+    const present = [...Object.keys(counts), ...AUTO_ROWS].filter((r) => !saved.includes(r));
+    present.sort((a, b) => AUTO_ROWS.indexOf(a) - AUTO_ROWS.indexOf(b));
+    return [...saved, ...present];
   }, [counts, settings]);
+  const initialHidden = useMemo(() => settings?.hiddenRows || [], [settings]);
+  const labels = settings?.rowLabels || {};
 
   const [order, setOrder] = useState(initial);
+  const [hidden, setHidden] = useState(initialHidden);
+  const [newRow, setNewRow] = useState("");
   const [saving, setSaving] = useState(false);
   useEffect(() => setOrder(initial), [initial]);
+  useEffect(() => setHidden(initialHidden), [initialHidden]);
 
-  const dirty = order.join("|") !== initial.join("|");
+  const dirty = order.join("|") !== initial.join("|") || [...hidden].sort().join("|") !== [...initialHidden].sort().join("|");
+
   const move = (i, d) => {
     const j = i + d;
     if (j < 0 || j >= order.length) return;
@@ -50,28 +56,57 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
     setOrder(next);
   };
 
-  const save = async (list = order) => {
+  const saveSettings = async (patch, message) => {
     setSaving(true);
     try {
-      await axios.put(`${base}/settings`, { rowOrder: list });
-      toast.success("Row order saved", { containerId });
+      await axios.put(`${base}/settings`, patch);
+      if (message) toast.success(message, { containerId });
       await reload();
     } catch {
-      toast.error("Could not save the order", { containerId });
+      toast.error("Could not save", { containerId });
     } finally {
       setSaving(false);
     }
   };
 
+  const save = () => saveSettings({ rowOrder: order, hiddenRows: hidden }, "Rows saved");
+
+  const moveFilms = async (from, to) => {
+    const ids = films.filter((f) => (f.category || "Films").trim() === from).map((f) => f._id);
+    await Promise.all(ids.map((id) => axios.put(`${base}/film/${id}`, { category: to })));
+    return ids.length;
+  };
+
+  const add = () => {
+    const name = newRow.trim().slice(0, 80);
+    if (!name) return;
+    if (order.includes(name)) {
+      toast.info(`"${name}" already exists`, { containerId });
+      return;
+    }
+    const list = [...order, name];
+    setNewRow("");
+    saveSettings({ rowOrder: list, hiddenRows: hidden }, `Row "${name}" added - now move films into it in the catalogue below`);
+  };
+
   const rename = async (row) => {
-    const name = (window.prompt(`New name for the row "${row}":`, row) || "").trim();
-    if (!name || name === row) return;
+    const auto = AUTO_ROWS.includes(row);
+    const current = labels[row] || row;
+    const name = (window.prompt(`New name for the row "${current}":`, current) || "").trim().slice(0, 80);
+    if (!name || name === current) return;
+    if (auto) {
+      // Automatic rows keep their internal name; only the shown name changes.
+      const next = { ...labels, [row]: name };
+      if (name === row) delete next[row];
+      return saveSettings({ rowLabels: next }, `Shown on Watch as "${name}"`);
+    }
+    if (order.includes(name) && !window.confirm(`A row "${name}" already exists. Merge "${row}" into it?`)) return;
     setSaving(true);
     try {
-      const ids = films.filter((f) => (f.category || "Films").trim() === row).map((f) => f._id);
-      await Promise.all(ids.map((id) => axios.put(`${base}/film/${id}`, { category: name })));
+      await moveFilms(row, name);
       const list = order.map((r) => (r === row ? name : r)).filter((r, i, a) => a.indexOf(r) === i);
-      await axios.put(`${base}/settings`, { rowOrder: list });
+      const hid = hidden.map((r) => (r === row ? name : r));
+      await axios.put(`${base}/settings`, { rowOrder: list, hiddenRows: hid });
       toast.success(`Renamed to "${name}"`, { containerId });
       await reload();
     } catch {
@@ -81,20 +116,51 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
     }
   };
 
+  const remove = async (row) => {
+    const n = counts[row] || 0;
+    let target = "";
+    if (n > 0) {
+      const others = order.filter((r) => r !== row && !AUTO_ROWS.includes(r));
+      const suggestion = others[0] || IMPORT_ROW;
+      target = (window.prompt(`"${row}" has ${n} film${n === 1 ? "" : "s"}. Move them to which row? (type the row name)`, suggestion) || "").trim();
+      if (!target) return;
+      if (target === row) return;
+    } else if (!window.confirm(`Delete the empty row "${row}"?`)) return;
+    setSaving(true);
+    try {
+      if (n > 0) await moveFilms(row, target);
+      let list = order.filter((r) => r !== row);
+      if (target && !list.includes(target)) list = [...list, target];
+      await axios.put(`${base}/settings`, { rowOrder: list, hiddenRows: hidden.filter((r) => r !== row) });
+      toast.success(n > 0 ? `Row deleted - its films moved to "${target}"` : "Row deleted", { containerId });
+      await reload();
+    } catch {
+      toast.error("Could not delete the row", { containerId });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggleHidden = (row) => setHidden(hidden.includes(row) ? hidden.filter((r) => r !== row) : [...hidden, row]);
+
   const btn = "border border-black w-8 h-8 text-black disabled:opacity-30";
+  const link = "text-sm underline text-black disabled:opacity-40";
 
   return (
     <div className="mt-8 border border-yellow-400 p-4">
       <h2 className="text-black font-semibold">ROWS ON WATCH</h2>
       <p className="text-sm text-gray-600 mt-1 mb-4">
-        The order of the rows down the Watch page, top to bottom. Use the arrows, then Save. To put a film in a row,
-        change its Row in the catalogue below (or select several films and use &quot;Move to row&quot;).
+        The rows down the Watch page, top to bottom. Use the arrows and Hide/Show, then &quot;Save rows&quot;. Add, Rename and
+        Delete save straight away. To put a film in a row, change its Row in the catalogue below (or select several films
+        and use &quot;Move to row&quot;). Empty rows are not shown on Watch until they have films.
       </p>
       <ol className="flex flex-col gap-2">
         {order.map((row, i) => {
           const auto = AUTO_ROWS.includes(row);
+          const isHidden = hidden.includes(row);
+          const n = counts[row] || 0;
           return (
-            <li key={row} className="flex items-center gap-3 border border-gray-300 bg-white px-3 py-2 text-black">
+            <li key={row} className={`flex flex-wrap items-center gap-3 border border-gray-300 px-3 py-2 text-black ${isHidden ? "bg-gray-100" : "bg-white"}`}>
               <span className="w-6 text-right text-sm text-gray-500">{i + 1}</span>
               <div className="flex gap-1">
                 <button type="button" className={btn} disabled={i === 0 || saving} onClick={() => move(i, -1)} aria-label="Move up">
@@ -104,29 +170,60 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
                   ↓
                 </button>
               </div>
-              <span className="flex-1 font-medium">
-                {row}
-                <span className="ml-2 text-xs text-gray-500">
-                  {auto
-                    ? "automatic"
-                    : `${counts[row] || 0} film${counts[row] === 1 ? "" : "s"}${row === IMPORT_ROW ? " · WAIMF winners imported here show in the winners row" : ""}`}
+              <span className={`flex-1 min-w-[200px] font-medium ${isHidden ? "text-gray-400 line-through" : ""}`}>
+                {labels[row] || row}
+                <span className="ml-2 text-xs font-normal text-gray-500 no-underline">
+                  {auto ? `automatic${labels[row] ? ` (${row})` : ""}` : `${n} film${n === 1 ? "" : "s"}`}
+                  {!auto && row === IMPORT_ROW ? " · WAIMF winners imported here show in the winners row" : ""}
+                  {!auto && n === 0 ? " · empty, not shown yet" : ""}
+                  {isHidden ? " · hidden" : ""}
                 </span>
               </span>
-              {!auto && (
-                <button type="button" className="text-sm underline" disabled={saving} onClick={() => rename(row)}>
+              <div className="flex items-center gap-4">
+                <button type="button" className={link} disabled={saving} onClick={() => rename(row)}>
                   Rename
                 </button>
-              )}
+                <button type="button" className={link} disabled={saving} onClick={() => toggleHidden(row)}>
+                  {isHidden ? "Show" : "Hide"}
+                </button>
+                {!auto && (
+                  <button type="button" className={`${link} text-red-600`} disabled={saving} onClick={() => remove(row)}>
+                    Delete
+                  </button>
+                )}
+              </div>
             </li>
           );
         })}
       </ol>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <input
+          className="border border-black px-3 py-2 outline-0 text-black w-64"
+          placeholder="New row name, e.g. Sci-Fi"
+          value={newRow}
+          maxLength={80}
+          onChange={(e) => setNewRow(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && add()}
+        />
+        <button type="button" onClick={add} disabled={!newRow.trim() || saving} className="border border-black bg-white px-4 py-2 text-black disabled:opacity-40">
+          + Add row
+        </button>
+      </div>
+
       <div className="mt-4 flex items-center gap-3">
-        <button type="button" onClick={() => save()} disabled={!dirty || saving} className="bg-yellow-400 text-black font-semibold px-6 py-2 disabled:opacity-40">
-          {saving ? "Saving..." : "Save row order"}
+        <button type="button" onClick={save} disabled={!dirty || saving} className="bg-yellow-400 text-black font-semibold px-6 py-2 disabled:opacity-40">
+          {saving ? "Saving..." : "Save rows"}
         </button>
         {dirty && (
-          <button type="button" className="text-sm underline text-black" onClick={() => setOrder(initial)}>
+          <button
+            type="button"
+            className="text-sm underline text-black"
+            onClick={() => {
+              setOrder(initial);
+              setHidden(initialHidden);
+            }}
+          >
             Undo changes
           </button>
         )}

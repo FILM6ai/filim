@@ -287,7 +287,23 @@ export const updateFilm6Tv = async (req, res) => {
     if (typeof body.bunnyApiKey === "string" && body.bunnyApiKey.trim()) {
       set.bunnyApiKey = body.bunnyApiKey.trim();
     }
-    if (Array.isArray(body.rowOrder)) set.rowOrder = body.rowOrder;
+    const rowName = (v) => String(v ?? "").trim().slice(0, 80);
+    if (Array.isArray(body.rowOrder)) {
+      set.rowOrder = [...new Set(body.rowOrder.map(rowName).filter(Boolean))].slice(0, 100);
+    }
+    if (Array.isArray(body.hiddenRows)) {
+      set.hiddenRows = [...new Set(body.hiddenRows.map(rowName).filter(Boolean))].slice(0, 100);
+    }
+    if (body.rowLabels && typeof body.rowLabels === "object" && !Array.isArray(body.rowLabels)) {
+      const labels = {};
+      for (const [k, v] of Object.entries(body.rowLabels).slice(0, 100)) {
+        const key = rowName(k);
+        const val = rowName(v);
+        // Mongo keys cannot contain "." or start with "$".
+        if (key && val && key !== val && !/[.$]/.test(key)) labels[key] = val;
+      }
+      set.rowLabels = labels;
+    }
 
     const updated = await film6tvSchema.findByIdAndUpdate(
       doc._id,

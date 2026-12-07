@@ -58,9 +58,17 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
   const [busy, setBusy] = useState(false);
   const [bulkRow, setBulkRow] = useState("");
 
+  // Rows from the films plus empty rows created in "Rows on Watch" (not the
+  // two automatic rows, which films cannot be moved into).
   const rows = useMemo(
-    () => [...new Set(films.map((f) => (f.category || "Films").trim()).filter(Boolean))].sort(),
-    [films],
+    () =>
+      [
+        ...new Set([
+          ...films.map((f) => (f.category || "Films").trim()),
+          ...(settings?.rowOrder || []).filter((r) => !["WAIMF 2026 Winners", "FILM6 Originals"].includes(r)),
+        ].filter(Boolean)),
+      ].sort(),
+    [films, settings],
   );
 
   const shown = useMemo(() => {

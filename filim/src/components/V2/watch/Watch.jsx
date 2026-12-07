@@ -19,6 +19,15 @@ export const Poster = ({ film, className = '', alt = '' }) => {
   const customUrl = film.source === 'film6tv' && film.poster && !/i\.ytimg\.com/.test(film.poster) ? film.poster : '';
   const custom = customFailed && film.youtubeId ? '' : customUrl;
   const src = custom || (film.youtubeId ? `https://i.ytimg.com/vi/${film.youtubeId}/${YT_SIZES[step]}.jpg` : film.poster);
+  // No picture at all (cover missing and no YouTube still): a dark card with
+  // the title instead of a broken image.
+  if (!src || (customFailed && !film.youtubeId)) {
+    return (
+      <div className={`flex items-center justify-center bg-gradient-to-br from-[#16202a] via-[#0E1015] to-[#07080C] p-4 text-center ${className}`}>
+        <span className='font-display text-[15px] font-semibold uppercase tracking-[0.08em] text-white/55'>{film.title}</span>
+      </div>
+    );
+  }
   return (
     <img
       src={src}
@@ -79,7 +88,7 @@ export const WatchHero = ({ films }) => {
             'linear-gradient(90deg, rgba(7,8,12,.95) 0%, rgba(7,8,12,.6) 40%, rgba(7,8,12,.1) 75%), linear-gradient(0deg, rgba(7,8,12,1) 0%, rgba(7,8,12,0) 40%)',
         }}
       />
-      <Container className='relative flex h-full flex-col justify-end pb-16 lg:pb-20'>
+      <Container full className='relative flex h-full flex-col justify-end pb-16 lg:pb-20'>
         <div key={film.id} className='v2-fadeup max-w-[720px]'>
           {film.laurels[0] && (
             <Laurel>
@@ -127,7 +136,7 @@ export const WatchHero = ({ films }) => {
 /* ----------------------------------------------------------------- row -- */
 
 export const FilmCard = ({ film }) => (
-  <Link href={`/watch/${film.slug}`} className='group block w-[78vw] shrink-0 snap-start sm:w-[46vw] lg:w-[31%]'>
+  <Link href={`/watch/${film.slug}`} className='group block w-[78vw] shrink-0 snap-start sm:w-[46vw] lg:w-[23.5%] xl:w-[18.8%] 2xl:w-[15.6%]'>
     <div className='relative aspect-video overflow-hidden rounded-[14px] border border-white/10 bg-panel'>
       <Poster film={film} alt={film.title} className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]' />
       <div className='absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/35' />
@@ -160,10 +169,10 @@ export const FilmRow = ({ title, films }) => {
   if (!films.length) return null;
   return (
     <section className='py-8 lg:py-10'>
-      <Container>
+      <Container full>
         <div className='mb-5 flex items-end justify-between gap-4'>
           <h2 className='font-display text-[24px] font-semibold text-white sm:text-[30px]'>{title}</h2>
-          {films.length > 3 && (
+          {films.length > 4 && (
             <div className='hidden gap-2 sm:flex'>
               <button type='button' onClick={() => move(-1)} aria-label='Previous' className='flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white hover:border-white/50'>
                 ‹

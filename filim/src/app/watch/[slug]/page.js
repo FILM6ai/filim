@@ -35,7 +35,7 @@ export default function WatchFilmPage() {
   if (!film) {
     return (
       <main className='bg-ink text-white min-h-[70vh] pt-40'>
-        <Container>
+        <Container full>
           <h1 className='font-display text-[40px] font-semibold'>Film not found</h1>
           <Link href='/watch' className='mt-6 inline-block font-body text-ice'>
             ← Back to Watch
@@ -45,10 +45,11 @@ export default function WatchFilmPage() {
     );
   }
 
-  const sameRow = catalog.films.filter((f) => f.slug !== film.slug && f.category === film.category);
-  const others = catalog.films.filter((f) => f.slug !== film.slug && f.category !== film.category);
+  const visible = catalog.films.filter((f) => !f.inHiddenRow);
+  const sameRow = visible.filter((f) => f.slug !== film.slug && f.category === film.category);
+  const others = visible.filter((f) => f.slug !== film.slug && f.category !== film.category);
   const more = [...sameRow, ...others].slice(0, 12);
-  const meta = [film.duration, film.year, film.edition, film.category].filter(Boolean);
+  const meta = [film.duration, film.year, film.edition, film.categoryLabel || film.category].filter(Boolean);
 
   const play = () => {
     setPlaying(true);
@@ -79,7 +80,7 @@ export default function WatchFilmPage() {
               'linear-gradient(90deg, rgba(7,8,12,.94) 0%, rgba(7,8,12,.62) 42%, rgba(7,8,12,.12) 78%), linear-gradient(0deg, rgba(7,8,12,1) 0%, rgba(7,8,12,0) 45%)',
           }}
         />
-        <Container className='relative flex min-h-[78svh] flex-col justify-end pb-14 pt-32'>
+        <Container full className='relative flex min-h-[78svh] flex-col justify-end pb-14 pt-32'>
           <Link href='/watch' className='mb-6 w-fit font-body text-[13px] uppercase tracking-[0.18em] text-white/60 hover:text-white'>
             ← FILM6 Watch
           </Link>
@@ -123,8 +124,8 @@ export default function WatchFilmPage() {
       {/* player */}
       {playing && (
         <section ref={playerRef} className='pb-6'>
-          <Container>
-            <div className='relative aspect-video overflow-hidden rounded-[20px] border border-white/10 bg-black'>
+          <Container full>
+            <div className='relative mx-auto aspect-video w-full max-w-[calc(85vh*16/9)] overflow-hidden rounded-[20px] border border-white/10 bg-black'>
               <iframe
                 className='absolute inset-0 h-full w-full'
                 src={film.player}
@@ -139,7 +140,7 @@ export default function WatchFilmPage() {
 
       {/* details */}
       <section className='py-10'>
-        <Container>
+        <Container full>
           <div className='grid gap-10 lg:grid-cols-[1.4fr_.6fr]'>
             <div>
               <h2 className='font-display text-[24px] font-semibold'>About the film</h2>
@@ -154,7 +155,7 @@ export default function WatchFilmPage() {
                 ['Edition', film.edition],
                 ['Year', film.year],
                 ['Duration', film.duration],
-                ['Row', film.category],
+                ['Row', film.categoryLabel || film.category],
               ]
                 .filter(([, v]) => v)
                 .map(([k, v]) => (

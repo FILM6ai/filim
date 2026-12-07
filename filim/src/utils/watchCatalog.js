@@ -174,16 +174,25 @@ export const loadCatalog = async () => {
   if (groups.has(WINNERS_ROW)) {
     groups.get(WINNERS_ROW).sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
   }
-  const rows = [];
-  for (const name of order) if (groups.has(name)) rows.push([name, groups.get(name)]), groups.delete(name);
-  for (const entry of groups) rows.push(entry);
+  const ordered = [];
+  for (const name of order) if (groups.has(name)) ordered.push([name, groups.get(name)]), groups.delete(name);
+  for (const entry of groups) ordered.push(entry);
+  // Rows hidden in the panel are left out; rows renamed there show their new
+  // name (the automatic rows can only be renamed this way).
+  const hidden = new Set(settings.hiddenRows || []);
+  const labels = settings.rowLabels || {};
+  const rows = ordered.filter(([name]) => !hidden.has(name)).map(([name, list]) => [labels[name] || name, list]);
+  for (const f of films) {
+    f.categoryLabel = labels[f.category] || f.category;
+    f.inHiddenRow = hidden.has(f.category);
+  }
 
   // Featured in the header: the films ticked "Featured" in the panel (Pages >
   // FILM6 TV) and only those, in award order - tick one film and the header
   // shows just that film. Nothing ticked: the top WAIMF winners.
   const byRank = (a, b) => (a.rank ?? 999) - (b.rank ?? 999);
   const ticked = films.filter((f) => f.panelFeatured).sort(byRank);
-  const featured = (ticked.length ? ticked : films.filter((f) => f.featured).sort(byRank)).slice(0, 6);
+  const featured = (ticked.length ? ticked : films.filter((f) => f.featured && !f.inHiddenRow).sort(byRank)).slice(0, 6);
 
   return { films, rows, featured: featured.length ? featured : films.slice(0, 1), settings };
 };
