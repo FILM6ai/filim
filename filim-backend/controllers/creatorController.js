@@ -11,6 +11,8 @@ import Creator from '../modles/creator.js';
 import CreatorFilm, { FILM_STATUSES } from '../modles/creatorFilm.js';
 import { hashPassword, verifyPassword, randomPassword } from '../utils/authTokens.js';
 import { createCreatorToken } from '../utils/creatorTokens.js';
+import { sendTeamEmail } from '../utils/notify.js';
+import { ADMIN_URL } from './notifyController.js';
 
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_FAILED_ATTEMPTS = 8;
@@ -275,6 +277,14 @@ export const presentFilm = async (req, res) => {
     if (total >= MAX_FILMS) return res.status(429).json({ success: false, message: 'You have reached the maximum number of films.' });
 
     const doc = await CreatorFilm.create({ ...film, creator: req.creator._id, acceptedTermsAt: new Date() });
+    // Tell the FILM6 team (never blocks or fails the submission).
+    await sendTeamEmail(`New film presented: ${film.title}`, [
+      ['Film', film.title],
+      ['By', `${req.creator.name} (${req.creator.email})`],
+      ['Duration', film.duration],
+      ['Logline', film.logline],
+      ['Link to watch', film.reviewLink],
+    ], { link: `${ADMIN_URL}/creators` });
     return res.status(201).json({ success: true, film: publicFilm(doc) });
   } catch (error) {
     console.error('creator presentFilm:', error);

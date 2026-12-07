@@ -1,5 +1,7 @@
 // CREATOR SPACE - project funding: creators present a project (synopsis,
 // poster, trailer, budget...) and FILM6 reviews it from the admin.
+import { sendTeamEmail } from '../utils/notify.js';
+import { ADMIN_URL } from './notifyController.js';
 import CreatorProject, {
   PROJECT_STATUSES, PROJECT_FORMATS, PROJECT_STAGES, PROJECT_CURRENCIES, PROJECT_ORIENTATIONS,
 } from '../modles/creatorProject.js';
@@ -115,6 +117,13 @@ export const presentProject = async (req, res) => {
     }
     if (total >= MAX_PROJECTS) return res.status(429).json({ success: false, message: 'You have reached the maximum number of projects.' });
     const doc = await CreatorProject.create({ ...project, creator: req.creator._id, acceptedTermsAt: new Date() });
+    await sendTeamEmail(`New project for funding: ${project.title}`, [
+      ['Project', project.title],
+      ['By', `${req.creator.name} (${req.creator.email})`],
+      ['Logline', project.logline],
+      ['Budget', `${project.totalBudget} ${project.currency}`],
+      ['Looking for', `${project.amountSought} ${project.currency}`],
+    ], { link: `${ADMIN_URL}/creators` });
     return res.status(201).json({ success: true, project: publicProject(doc) });
   } catch (error) {
     console.error('creator presentProject:', error);

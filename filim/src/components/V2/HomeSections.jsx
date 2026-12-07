@@ -151,10 +151,10 @@ export const MarqueeV2 = () => {
   const words = t('marquee', MARQUEE).split(/\n|,/).map((w) => w.trim()).filter(Boolean);
   if (!words.length) return null;
   return (
-  <div className='relative overflow-hidden border-y border-white/5 bg-ink py-5' aria-hidden>
-    <div className='v2-marquee flex w-max gap-12 whitespace-nowrap'>
+  <div className='relative overflow-hidden border-y border-white/5 bg-ink py-4' aria-hidden>
+    <div className='v2-marquee flex w-max gap-10 whitespace-nowrap'>
       {[...words, ...words, ...words, ...words].map((word, i) => (
-        <span key={i} className='flex items-center gap-12 font-display text-[18px] font-semibold uppercase tracking-[0.18em] text-white/35'>
+        <span key={i} className='flex items-center gap-10 font-display text-[13px] font-semibold uppercase tracking-[0.16em] text-white/35 sm:text-[14px]'>
           {word}
           <span className='h-1.5 w-1.5 rounded-full bg-ice/70' />
         </span>

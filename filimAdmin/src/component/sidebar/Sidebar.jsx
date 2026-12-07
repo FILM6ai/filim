@@ -1,5 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import { BACKEND_URL } from '@/utils/backend';
 import {
   FaHome,
   FaShoppingCart,
@@ -139,6 +141,25 @@ const Sidebar = ({ isOpen, toggleSidebar, user }) => {
   const items =
     user?.role === 'owner' ? [...menuItems, ...ownerMenuItems] : menuItems;
 
+  // New films / projects waiting for review in the Creator Space: shown as a
+  // badge on its menu item, refreshed every minute.
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    if (!user) return undefined;
+    let live = true;
+    const load = () =>
+      axios
+        .get(`${BACKEND_URL}/api/creatoradmin/summary`)
+        .then(({ data }) => live && setPending(data?.total || 0))
+        .catch(() => {});
+    load();
+    const t = setInterval(load, 60000);
+    return () => {
+      live = false;
+      clearInterval(t);
+    };
+  }, [user]);
+
   const toggleSubMenu = (label) => {
     setOpenMenus((prev) => ({ ...prev, [label]: !prev[label] }));
   };
@@ -203,7 +224,7 @@ const Sidebar = ({ isOpen, toggleSidebar, user }) => {
             ) : (
               // If no submenu, wrap the item with Link for navigation
               <Link href={menu.link}>
-                <div className='flex items-center px-4 py-2 hover:bg-blue-500 group cursor-pointer'>
+                <div className='relative flex items-center px-4 py-2 hover:bg-blue-500 group cursor-pointer'>
                   {menu.icon}
                   <span
                     className={`text-white group-hover:text-white transition-all duration-300 ${
@@ -212,6 +233,14 @@ const Sidebar = ({ isOpen, toggleSidebar, user }) => {
                   >
                     {menu.label}
                   </span>
+                  {menu.link === '/creators' && pending > 0 && (
+                    <span
+                      title={`${pending} waiting for review`}
+                      className={`${isOpen ? 'ml-auto' : 'absolute right-2 top-1'} rounded-full bg-yellow-400 px-2 text-xs font-bold text-black`}
+                    >
+                      {pending}
+                    </span>
+                  )}
                 </div>
               </Link>
             )}

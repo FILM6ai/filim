@@ -6,6 +6,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { BACKEND_URL } from "@/utils/backend";
 import ProjectReview from "./ProjectReview";
+import NotifySettings from "./NotifySettings";
 
 // CREATOR SPACE review (FILM6 V2): the films filmmakers present on film6.ai
 // and their accounts. Changing a status (and the optional message) is what the
@@ -246,6 +247,8 @@ const CreatorReview = () => {
         Films and funding projects presented by creators on film6.ai/creators. Set the status (and an optional message): the
         creator sees it in their space.
       </p>
+
+      <NotifySettings />
 
       <div className="mt-5 flex gap-2">
         <button type="button" className={tab(view === "films")} onClick={() => setView("films")}>

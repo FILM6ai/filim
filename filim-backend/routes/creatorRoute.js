@@ -10,6 +10,7 @@ import {
   myProjects, presentProject, updateProject, withdrawProject,
   adminListProjects, adminUpdateProject, adminDeleteProject,
 } from '../controllers/creatorProjectController.js';
+import { getNotify, updateNotify, testNotify, summary } from '../controllers/notifyController.js';
 
 // /api/creator - the filmmakers' own side. Skips the admin write gate in
 // server.js and checks the creator's token instead.
@@ -36,6 +37,10 @@ creatorAdminRoute.use(requireAuth());
 creatorAdminRoute.get('/films', adminListFilms);
 creatorAdminRoute.patch('/films/:id', adminUpdateFilm);
 creatorAdminRoute.delete('/films/:id', adminDeleteFilm);
+creatorAdminRoute.get('/summary', summary);
+creatorAdminRoute.get('/notify', getNotify);
+creatorAdminRoute.put('/notify', updateNotify);
+creatorAdminRoute.post('/notify/test', testNotify);
 creatorAdminRoute.get('/projects', adminListProjects);
 creatorAdminRoute.patch('/projects/:id', adminUpdateProject);
 creatorAdminRoute.delete('/projects/:id', adminDeleteProject);
