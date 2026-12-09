@@ -13,6 +13,11 @@ import { toast } from "react-toastify";
 // Originals from the home page videos) cannot be emptied or deleted: they are
 // renamed with a display name (rowLabels) and can be hidden.
 const AUTO_ROWS = ["WAIMF 2026 Winners", "FILM6 Originals"];
+// Where the films of each automatic row are edited.
+const AUTO_SOURCE = {
+  "WAIMF 2026 Winners": "films = the award winners on waimf.org (WAIMF admin > Award winners)",
+  "FILM6 Originals": "films = the 2 videos of the FILM6 home page (Pages > Home > video blocks)",
+};
 // Bunny imports land in this row; on Watch, an imported film that is a WAIMF
 // winner joins the winners row instead.
 const IMPORT_ROW_KEY = "new on film6";
@@ -182,7 +187,7 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
               <span className={`flex-1 min-w-[200px] font-medium ${isHidden ? "text-gray-400 line-through" : ""}`}>
                 {labels[row] || row}
                 <span className="ml-2 text-xs font-normal text-gray-500 no-underline">
-                  {auto ? `automatic${labels[row] ? ` (${row})` : ""}` : `${n} film${n === 1 ? "" : "s"}`}
+                  {auto ? `automatic${labels[row] ? ` (${row})` : ""} · ${AUTO_SOURCE[row]}` : `${n} film${n === 1 ? "" : "s"}`}
                   {!auto && row.toLowerCase() === IMPORT_ROW_KEY ? " · new Bunny imports land here" : ""}
                   {!auto && n === 0 ? " · empty, not shown yet" : ""}
                   {isHidden ? " · hidden" : ""}

@@ -67,6 +67,34 @@ export const getFilms = async (req, res) => {
   }
 };
 
+// A Bunny video as pasted in the panel: the bare id, or any Bunny link that
+// contains it (play / embed URL, CDN playlist...). Returns the id or "".
+const BUNNY_GUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+const bunnyGuidOf = (value) => (String(value || "").match(BUNNY_GUID) || [""])[0].toLowerCase();
+
+// The cover picked in Bunny and the length of one video, for a film added by
+// hand. Never blocks the save: anything missing simply stays empty.
+const bunnyVideoInfo = async (guid) => {
+  try {
+    const doc = await film6tvSchema.findOne({}).select("+bunnyApiKey").lean();
+    const apiKey = process.env.BUNNY_API_KEY || doc?.bunnyApiKey;
+    if (!guid || !apiKey || !doc?.bunnyLibraryId) return {};
+    const r = await fetch(
+      `https://video.bunnycdn.com/library/${encodeURIComponent(doc.bunnyLibraryId)}/videos/${guid}`,
+      { headers: { AccessKey: apiKey, accept: "application/json" }, signal: AbortSignal.timeout(8000) },
+    );
+    if (!r.ok) return {};
+    const v = await r.json();
+    const name = String(v?.thumbnailFileName || "").trim();
+    return {
+      bunnyThumbnail: /^[A-Za-z0-9._-]{1,120}$/.test(name) && name !== "thumbnail.jpg" ? name : "",
+      duration: v?.length ? bunnyMinutes(v.length) : "",
+    };
+  } catch {
+    return {};
+  }
+};
+
 export const createFilm = async (req, res) => {
   try {
     const body = req.body || {};
@@ -89,20 +117,30 @@ export const createFilm = async (req, res) => {
       }
     }
 
+    const bunnyVideoId = provider === "bunny" ? bunnyGuidOf(body.bunnyVideoId) : "";
+    if (provider === "bunny" && !bunnyVideoId) {
+      return res.status(400).json({
+        success: false,
+        message: "That is not a Bunny video link or id (copy it from the video in your Bunny library)",
+      });
+    }
+    const info = bunnyVideoId ? await bunnyVideoInfo(bunnyVideoId) : {};
+
     const film = await filmSchema.create({
       title: body.title,
       slug: slugify(body.slug || body.title),
       synopsis: body.synopsis || "",
       director: body.director || "",
       year: body.year || "",
-      duration: body.duration || "",
+      duration: body.duration || info.duration || "",
       category: body.category || "Films",
       order: Number(body.order) || 0,
       poster: body.poster || "",
       alt: body.alt || "",
       provider,
       youtubeUrl,
-      bunnyVideoId: provider === "bunny" ? String(body.bunnyVideoId || "").trim() : "",
+      bunnyVideoId,
+      bunnyThumbnail: info.bunnyThumbnail || "",
       edition: body.edition || "",
       laurels: Array.isArray(body.laurels) ? body.laurels.filter(Boolean) : [],
       titleImage: body.titleImage || "",
@@ -180,7 +218,19 @@ export const updateFilm = async (req, res) => {
     }
 
     if (body.bunnyVideoId !== undefined) {
-      set.bunnyVideoId = String(body.bunnyVideoId).trim();
+      const guid = bunnyGuidOf(body.bunnyVideoId);
+      if (String(body.bunnyVideoId).trim() && !guid) {
+        return res.status(400).json({
+          success: false,
+          message: "That is not a Bunny video link or id (copy it from the video in your Bunny library)",
+        });
+      }
+      set.bunnyVideoId = guid;
+      if (guid && guid !== existing.bunnyVideoId) {
+        const info = await bunnyVideoInfo(guid);
+        set.bunnyThumbnail = info.bunnyThumbnail || "";
+        if (!existing.duration && !body.duration && info.duration) set.duration = info.duration;
+      }
     }
 
     const updated = await filmSchema.findByIdAndUpdate(

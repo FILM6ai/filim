@@ -92,7 +92,7 @@ const Films = () => {
       return;
     }
     if (draft.provider === "bunny" && !draft.bunnyVideoId.trim()) {
-      toast.error("Paste the Bunny video id, or switch to YouTube", { containerId });
+      toast.error("Paste the Bunny video link or id, or switch to YouTube", { containerId });
       return;
     }
 
@@ -271,7 +271,7 @@ const Films = () => {
                 <>
                   <input
                     className={input}
-                    placeholder="Bunny video id (the long code from your Bunny library)"
+                    placeholder="Paste the Bunny video link or id (in Bunny: open the video > copy the play/embed URL or the Video ID)"
                     value={draft.bunnyVideoId}
                     onChange={(e) => set("bunnyVideoId", e.target.value)}
                   />
