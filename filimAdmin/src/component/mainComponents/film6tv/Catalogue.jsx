@@ -249,17 +249,31 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
                       </div>
                     </td>
                     <td className="p-2">
-                      <input
+                      <select
                         key={`${film._id}-${film.category || ""}`}
-                        list="film6tv-rows"
-                        defaultValue={film.category || ""}
-                        className="border border-gray-300 px-2 py-1 w-40"
-                        onBlur={(e) => {
-                          const v = e.target.value.trim();
+                        value={film.category || ""}
+                        disabled={busy}
+                        className="border border-gray-300 px-2 py-1 w-44 bg-white"
+                        onChange={(e) => {
+                          let v = e.target.value;
+                          if (v === "__new__") {
+                            v = (window.prompt("Name of the new row:") || "").trim().slice(0, 80);
+                            if (!v) {
+                              e.target.value = film.category || "";
+                              return;
+                            }
+                          }
                           if (v && v !== (film.category || "")) update([film._id], { category: v }, `Moved to "${v}"`);
                         }}
-                        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-                      />
+                      >
+                        {!rows.includes(film.category || "") && <option value={film.category || ""}>{film.category || "(no row)"}</option>}
+                        {rows.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
+                        <option value="__new__">+ New row…</option>
+                      </select>
                     </td>
                     <td className="p-2 text-center">
                       <Switch on={visible} label={visible ? "Shown on Watch - click to hide" : "Hidden - click to show"} onClick={() => update([film._id], { published: !visible })} />

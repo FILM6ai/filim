@@ -46,14 +46,16 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
   useEffect(() => setOrder(initial), [initial]);
   useEffect(() => setHidden(initialHidden), [initialHidden]);
 
-  const dirty = order.join("|") !== initial.join("|") || [...hidden].sort().join("|") !== [...initialHidden].sort().join("|");
 
+  // Arrows and Hide/Show save straight away (Francois, 9 Dec: a separate
+  // "Save" step was easy to miss).
   const move = (i, d) => {
     const j = i + d;
     if (j < 0 || j >= order.length) return;
     const next = [...order];
     [next[i], next[j]] = [next[j], next[i]];
     setOrder(next);
+    saveSettings({ rowOrder: next, hiddenRows: hidden }, "Row order saved");
   };
 
   const saveSettings = async (patch, message) => {
@@ -69,7 +71,6 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
     }
   };
 
-  const save = () => saveSettings({ rowOrder: order, hiddenRows: hidden }, "Rows saved");
 
   const moveFilms = async (from, to) => {
     const ids = films.filter((f) => (f.category || "Films").trim() === from).map((f) => f._id);
@@ -141,7 +142,11 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
     }
   };
 
-  const toggleHidden = (row) => setHidden(hidden.includes(row) ? hidden.filter((r) => r !== row) : [...hidden, row]);
+  const toggleHidden = (row) => {
+    const next = hidden.includes(row) ? hidden.filter((r) => r !== row) : [...hidden, row];
+    setHidden(next);
+    saveSettings({ rowOrder: order, hiddenRows: next }, next.includes(row) ? `"${labels[row] || row}" hidden on Watch` : `"${labels[row] || row}" shown on Watch`);
+  };
 
   const btn = "border border-black w-8 h-8 text-black disabled:opacity-30";
   const link = "text-sm underline text-black disabled:opacity-40";
@@ -150,8 +155,8 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
     <div className="mt-8 border border-yellow-400 p-4">
       <h2 className="text-black font-semibold">ROWS ON WATCH</h2>
       <p className="text-sm text-gray-600 mt-1 mb-4">
-        The rows down the Watch page, top to bottom. Use the arrows and Hide/Show, then &quot;Save rows&quot;. Add, Rename and
-        Delete save straight away. To put a film in a row, change its Row in the catalogue below (or select several films
+        The rows down the Watch page, top to bottom. Every change (arrows, Hide/Show, Add, Rename, Delete) is saved straight
+        away. To put a film in a row, pick the row in the film&apos;s Row menu in the catalogue below (or select several films
         and use &quot;Move to row&quot;). Empty rows are not shown on Watch until they have films.
       </p>
       <ol className="flex flex-col gap-2">
@@ -211,23 +216,6 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
         </button>
       </div>
 
-      <div className="mt-4 flex items-center gap-3">
-        <button type="button" onClick={save} disabled={!dirty || saving} className="bg-yellow-400 text-black font-semibold px-6 py-2 disabled:opacity-40">
-          {saving ? "Saving..." : "Save rows"}
-        </button>
-        {dirty && (
-          <button
-            type="button"
-            className="text-sm underline text-black"
-            onClick={() => {
-              setOrder(initial);
-              setHidden(initialHidden);
-            }}
-          >
-            Undo changes
-          </button>
-        )}
-      </div>
     </div>
   );
 };
