@@ -16,6 +16,7 @@ export default function WatchFilmPage() {
   const [catalog, setCatalog] = useState(null);
   const [playing, setPlaying] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [bars, setBars] = useState(null);
   const playerRef = useRef(null);
 
   useEffect(() => {
@@ -26,6 +27,7 @@ export default function WatchFilmPage() {
 
   useEffect(() => {
     setPlaying(false);
+    setBars(null);
     window.scrollTo({ top: 0 });
   }, [slug]);
 
@@ -72,7 +74,10 @@ export default function WatchFilmPage() {
     <main className='bg-ink text-white'>
       {/* header */}
       <section className='relative min-h-[78svh] overflow-hidden'>
-        <Poster film={film} className='absolute inset-0 h-full w-full object-cover' />
+        {/* zoomed just enough to crop black bars baked into the cover */}
+        <div className='absolute inset-0' style={bars ? { transform: `scale(${bars.scale})`, transformOrigin: `50% ${bars.originY}%` } : undefined}>
+          <Poster key={film.slug} film={film} className='h-full w-full object-cover' onBars={setBars} />
+        </div>
         <div
           className='absolute inset-0'
           style={{

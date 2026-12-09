@@ -11,7 +11,53 @@ import { Container, PlayIcon } from '../ui';
 // picture loads. Panel / Bunny posters are used as they are.
 const YT_SIZES = ['maxresdefault', 'sddefault', 'hqdefault'];
 
-export const Poster = ({ film, className = '', alt = '' }) => {
+// Some covers have the film's black bars baked in (a 2.39:1 frame inside a
+// 16:9 picture). Measures the dark bands at the top and bottom of a loaded
+// cover and returns the zoom (and its centre) that crops them away, or null.
+// Bunny and YouTube send CORS headers, so the picture can be read.
+export const measureBars = (src) =>
+  new Promise((resolve) => {
+    if (!src || typeof window === 'undefined') return resolve(null);
+    const img = new window.Image();
+    img.crossOrigin = 'anonymous';
+    img.onerror = () => resolve(null);
+    img.onload = () => {
+      try {
+        const w = 160;
+        const h = Math.max(1, Math.round((img.naturalHeight / img.naturalWidth) * w));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        const { data } = ctx.getImageData(0, 0, w, h);
+        const dark = (y) => {
+          let max = 0;
+          let sum = 0;
+          for (let x = 0; x < w; x += 1) {
+            const i = (y * w + x) * 4;
+            const l = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+            sum += l;
+            if (l > max) max = l;
+          }
+          return max < 40 && sum / w < 14;
+        };
+        let top = 0;
+        while (top < h / 3 && dark(top)) top += 1;
+        let bottom = 0;
+        while (bottom < h / 3 && dark(h - 1 - bottom)) bottom += 1;
+        // Ignore a thin dark edge; real letterbox bars are several % high.
+        if (top + bottom < h * 0.08) return resolve(null);
+        const inner = h - top - bottom;
+        resolve({ scale: Math.min(1.6, h / inner), originY: ((top + inner / 2) / h) * 100 });
+      } catch {
+        resolve(null);
+      }
+    };
+    img.src = src;
+  });
+
+export const Poster = ({ film, className = '', alt = '', onBars }) => {
   const [step, setStep] = useState(0);
   // A panel/Bunny poster that fails to load (e.g. a cover renamed in Bunny
   // before the next import) falls back to the YouTube still when there is one.
@@ -36,6 +82,7 @@ export const Poster = ({ film, className = '', alt = '' }) => {
       className={className}
       onLoad={(e) => {
         if (!custom && film.youtubeId && e.currentTarget.naturalWidth <= 120 && step < YT_SIZES.length - 1) setStep(step + 1);
+        else if (onBars) measureBars(e.currentTarget.currentSrc).then(onBars);
       }}
       onError={() => {
         if (custom) setCustomFailed(true);
@@ -75,6 +122,7 @@ const HeroArrow = ({ dir, onClick }) => (
 // zoom on the still, progress dashes, and Start watching.
 export const WatchHero = ({ films }) => {
   const [index, setIndex] = useState(0);
+  const [bars, setBars] = useState({});
   const timer = useRef(null);
   const count = films.length;
 
@@ -95,7 +143,14 @@ export const WatchHero = ({ films }) => {
           className={`absolute inset-0 transition-opacity duration-1000 ${i === index ? 'opacity-100' : 'opacity-0'}`}
           aria-hidden={i !== index}
         >
-          <Poster film={f} className={`h-full w-full object-cover ${i === index ? 'v2-kenburns' : ''}`} />
+          {/* zoomed just enough to crop black bars baked into the cover */}
+          <div className='h-full w-full' style={bars[f.id] ? { transform: `scale(${bars[f.id].scale})`, transformOrigin: `50% ${bars[f.id].originY}%` } : undefined}>
+            <Poster
+              film={f}
+              className={`h-full w-full object-cover ${i === index ? 'v2-kenburns' : ''}`}
+              onBars={(b) => b && setBars((prev) => ({ ...prev, [f.id]: b }))}
+            />
+          </div>
         </div>
       ))}
       <div
