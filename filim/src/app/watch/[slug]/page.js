@@ -31,7 +31,8 @@ export default function WatchFilmPage() {
   const [playing, setPlaying] = useState(false);
   const [copied, setCopied] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const [bars, setBars] = useState(null);
+  // undefined = cover not measured yet (kept invisible so the crop never pops in)
+  const [bars, setBars] = useState(undefined);
   const playerRef = useRef(null);
   const shareRef = useRef(null);
 
@@ -57,9 +58,12 @@ export default function WatchFilmPage() {
   useEffect(() => {
     setPlaying(false);
     setShareOpen(false);
-    setBars(null);
+    setBars(undefined);
+    const t = setTimeout(() => setBars((b) => (b === undefined ? null : b)), 1500);
     window.scrollTo({ top: 0 });
-  }, [slug]);
+    return () => clearTimeout(t);
+    // catalog: the cover only mounts once the catalogue has loaded
+  }, [slug, Boolean(catalog)]);
 
   if (!catalog) return <Loading />;
 
@@ -115,8 +119,11 @@ export default function WatchFilmPage() {
       <section className='relative z-10 min-h-[78svh]'>
         <div className='absolute inset-0 overflow-hidden'>
           {/* zoomed just enough to crop black bars baked into the cover */}
-          <div className='absolute inset-0' style={bars ? { transform: `scale(${bars.scale})`, transformOrigin: `50% ${bars.originY}%` } : undefined}>
-            <Poster key={film.slug} film={film} className='h-full w-full object-cover' onBars={setBars} />
+          <div
+            className={`absolute inset-0 transition-opacity duration-700 ${bars === undefined ? 'opacity-0' : 'opacity-100'}`}
+            style={bars ? { transform: `scale(${bars.scale})`, transformOrigin: `50% ${bars.originY}%` } : undefined}
+          >
+            <Poster key={film.slug} film={film} className='h-full w-full object-cover' onBars={(m) => setBars(m || null)} />
           </div>
         </div>
         <div

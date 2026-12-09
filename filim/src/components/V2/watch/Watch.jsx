@@ -57,7 +57,7 @@ export const measureBars = (src) =>
     img.src = src;
   });
 
-export const Poster = ({ film, className = '', alt = '', onBars }) => {
+export const Poster = ({ film, className = '', alt = '', onBars, style }) => {
   const [step, setStep] = useState(0);
   // A panel/Bunny poster that fails to load (e.g. a cover renamed in Bunny
   // before the next import) falls back to the YouTube still when there is one.
@@ -80,6 +80,7 @@ export const Poster = ({ film, className = '', alt = '', onBars }) => {
       alt={alt}
       loading='lazy'
       className={className}
+      style={style}
       onLoad={(e) => {
         if (!custom && film.youtubeId && e.currentTarget.naturalWidth <= 120 && step < YT_SIZES.length - 1) setStep(step + 1);
         else if (onBars) measureBars(e.currentTarget.currentSrc).then(onBars);
@@ -123,8 +124,24 @@ const HeroArrow = ({ dir, onClick }) => (
 export const WatchHero = ({ films }) => {
   const [index, setIndex] = useState(0);
   const [bars, setBars] = useState({});
+  // false for the first frame, so the first slide also gets its slow zoom
+  const [started, setStarted] = useState(false);
   const timer = useRef(null);
   const count = films.length;
+
+  useEffect(() => {
+    const r = requestAnimationFrame(() => setStarted(true));
+    return () => cancelAnimationFrame(r);
+  }, []);
+
+  // A cover that never reports (no picture, slow network) is shown anyway.
+  useEffect(() => {
+    const t = setTimeout(
+      () => setBars((prev) => Object.fromEntries(films.map((f) => [f.id, prev[f.id] === undefined ? null : prev[f.id]]))),
+      1500,
+    );
+    return () => clearTimeout(t);
+  }, [films]);
 
   useEffect(() => {
     if (count < 2) return undefined;
@@ -137,22 +154,31 @@ export const WatchHero = ({ films }) => {
 
   return (
     <section className='relative h-[88svh] min-h-[560px] overflow-hidden bg-ink'>
-      {films.map((f, i) => (
-        <div
-          key={f.id}
-          className={`absolute inset-0 transition-opacity duration-1000 ${i === index ? 'opacity-100' : 'opacity-0'}`}
-          aria-hidden={i !== index}
-        >
-          {/* zoomed just enough to crop black bars baked into the cover */}
-          <div className='h-full w-full' style={bars[f.id] ? { transform: `scale(${bars[f.id].scale})`, transformOrigin: `50% ${bars[f.id].originY}%` } : undefined}>
-            <Poster
-              film={f}
-              className={`h-full w-full object-cover ${i === index ? 'v2-kenburns' : ''}`}
-              onBars={(b) => b && setBars((prev) => ({ ...prev, [f.id]: b }))}
-            />
+      {films.map((f, i) => {
+        const active = i === index;
+        const b = bars[f.id];
+        return (
+          <div
+            key={f.id}
+            className={`absolute inset-0 transition-opacity duration-1000 ${active && b !== undefined ? 'opacity-100' : 'opacity-0'}`}
+            aria-hidden={!active}
+          >
+            {/* zoomed just enough to crop black bars baked into the cover;
+                shown only once measured, so the crop never pops in */}
+            <div className='h-full w-full' style={b ? { transform: `scale(${b.scale})`, transformOrigin: `50% ${b.originY}%` } : undefined}>
+              {/* slow zoom as a transition, not an animation: the slide
+                  leaving keeps its zoom while it fades out (an animation
+                  snapped back to 1x mid-fade - the "jump") */}
+              <Poster
+                film={f}
+                className='h-full w-full object-cover transition-transform ease-out will-change-transform'
+                style={{ transform: active && started ? 'scale(1.08)' : 'scale(1)', transitionDuration: '7000ms' }}
+                onBars={(m) => setBars((prev) => ({ ...prev, [f.id]: m || null }))}
+              />
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
       <div
         className='absolute inset-0'
         style={{
