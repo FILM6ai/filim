@@ -60,16 +60,24 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
 
   // Rows from the films plus empty rows created in "Rows on Watch" (not the
   // two automatic rows, which films cannot be moved into).
+  // Every row a film can go in, with the name shown on Watch: normal rows,
+  // plus the automatic rows still on (a film put there joins that row, e.g.
+  // PREMIERES = "WAIMF 2026 Winners").
+  const labels = settings?.rowLabels || {};
+  const off = settings?.autoRowsOff || [];
   const rows = useMemo(
     () =>
       [
         ...new Set([
           ...films.map((f) => (f.category || "Films").trim()),
-          ...(settings?.rowOrder || []).filter((r) => !["WAIMF 2026 Winners", "FILM6 Originals"].includes(r)),
+          ...(settings?.rowOrder || []).filter((r) => !off.includes(r)),
+          ...["WAIMF 2026 Winners", "FILM6 Originals"].filter((r) => !off.includes(r)),
         ].filter(Boolean)),
-      ].sort(),
+      ].sort((a, b) => (labels[a] || a).localeCompare(labels[b] || b)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [films, settings],
   );
+  const rowLabel = (r) => labels[r] || r;
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -145,7 +153,7 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
           <option value="">All rows</option>
           {rows.map((r) => (
             <option key={r} value={r}>
-              {r}
+              {rowLabel(r)}
             </option>
           ))}
         </select>
@@ -193,7 +201,11 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
             type="button"
             disabled={busy || !bulkRow.trim()}
             className="border border-black bg-white px-3 py-1 text-sm disabled:opacity-40"
-            onClick={() => bulk({ category: bulkRow.trim() }, `Moved to "${bulkRow.trim()}"`).then(() => setBulkRow(""))}
+            onClick={() => {
+              const typed = bulkRow.trim();
+              const target = rows.find((r) => rowLabel(r).toLowerCase() === typed.toLowerCase()) || typed;
+              bulk({ category: target }, `Moved to "${rowLabel(target)}"`).then(() => setBulkRow(""));
+            }}
           >
             Move
           </button>
@@ -205,7 +217,7 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
 
       <datalist id="film6tv-rows">
         {rows.map((r) => (
-          <option key={r} value={r} />
+          <option key={r} value={rowLabel(r)} />
         ))}
       </datalist>
 
@@ -263,13 +275,13 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
                               return;
                             }
                           }
-                          if (v && v !== (film.category || "")) update([film._id], { category: v }, `Moved to "${v}"`);
+                          if (v && v !== (film.category || "")) update([film._id], { category: v }, `Moved to "${rowLabel(v)}"`);
                         }}
                       >
                         {!rows.includes(film.category || "") && <option value={film.category || ""}>{film.category || "(no row)"}</option>}
                         {rows.map((r) => (
                           <option key={r} value={r}>
-                            {r}
+                            {rowLabel(r)}
                           </option>
                         ))}
                         <option value="__new__">+ New row…</option>

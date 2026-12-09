@@ -382,6 +382,11 @@ export const updateFilm6Tv = async (req, res) => {
       set.rowLabels = labels;
     }
 
+    if (Array.isArray(body.autoRowsOff)) {
+      const allowed = ["FILM6 Originals", "WAIMF 2026 Winners"];
+      set.autoRowsOff = [...new Set(body.autoRowsOff.map(String).filter((r) => allowed.includes(r)))];
+    }
+
     // One film's "About the film" text at a time: { synopsis: { slug, text } }.
     const unset = {};
     if (body.synopsis && typeof body.synopsis === "object") {

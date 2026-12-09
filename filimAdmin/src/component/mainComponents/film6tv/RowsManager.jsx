@@ -36,8 +36,9 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
   // Every row: the saved order first (empty rows added here are kept), then
   // rows that only exist through their films, then the automatic rows.
   const initial = useMemo(() => {
-    const saved = (settings?.rowOrder || []).filter(Boolean);
-    const present = [...Object.keys(counts), ...AUTO_ROWS].filter((r) => !saved.includes(r));
+    const off = settings?.autoRowsOff || [];
+    const saved = (settings?.rowOrder || []).filter((r) => r && !off.includes(r));
+    const present = [...Object.keys(counts), ...AUTO_ROWS.filter((r) => !off.includes(r))].filter((r) => !saved.includes(r));
     present.sort((a, b) => AUTO_ROWS.indexOf(a) - AUTO_ROWS.indexOf(b));
     return [...saved, ...present];
   }, [counts, settings]);
@@ -151,6 +152,57 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
     }
   };
 
+  // FILM6 Originals -> a normal row: its home page videos become catalogue
+  // films in a row of the same (shown) name, and the automatic row stops.
+  const makeNormal = async (row) => {
+    const name = labels[row] || row;
+    if (
+      !window.confirm(
+        `Make "${name}" a normal row? Its films (the videos of the home page) are added to the catalogue in the row "${name}", where you can edit, move or hide them one by one. The home page itself does not change.`,
+      )
+    )
+      return;
+    setSaving(true);
+    try {
+      const { data } = await axios.get(`${base.replace(/\/film6tv$/, "")}/home/gethome`);
+      const home = data?.home?.[0] || {};
+      const videos = [home.videos, home.videos2].filter((v) => v?.youtubeUrl && v?.title);
+      const existing = new Set(films.map((f) => String(f.title || "").trim().toLowerCase()));
+      let added = 0;
+      for (const v of videos) {
+        if (existing.has(String(v.title).trim().toLowerCase())) continue;
+        const link = String(v.youtubeUrl);
+        const bunny = /mediadelivery\.net|b-cdn\.net|bunny/i.test(link);
+        await axios.post(`${base}/film`, {
+          title: String(v.title).trim(),
+          synopsis: v.description || "",
+          director: "FILM6",
+          category: name,
+          provider: bunny ? "bunny" : "youtube",
+          ...(bunny ? { bunnyVideoId: link } : { youtubeUrl: link }),
+          published: true,
+        });
+        added += 1;
+      }
+      const list = order.map((r) => (r === row ? name : r)).filter((r, i, a) => a.indexOf(r) === i);
+      const nextLabels = { ...labels };
+      delete nextLabels[row];
+      await axios.put(`${base}/settings`, {
+        rowOrder: list,
+        hiddenRows: hidden.map((r) => (r === row ? name : r)),
+        rowLabels: nextLabels,
+        autoRowsOff: [...new Set([...(settings?.autoRowsOff || []), row])],
+      });
+      toast.success(`"${name}" is now a normal row (${added} film${added === 1 ? "" : "s"} added to the catalogue)`, { containerId });
+      await reload();
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not convert the row", { containerId });
+      await reload();
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const toggleHidden = (row) => {
     const next = hidden.includes(row) ? hidden.filter((r) => r !== row) : [...hidden, row];
     setHidden(next);
@@ -187,7 +239,9 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
               <span className={`flex-1 min-w-[200px] font-medium ${isHidden ? "text-gray-400 line-through" : ""}`}>
                 {labels[row] || row}
                 <span className="ml-2 text-xs font-normal text-gray-500 no-underline">
-                  {auto ? `automatic${labels[row] ? ` (${row})` : ""} · ${AUTO_SOURCE[row]}` : `${n} film${n === 1 ? "" : "s"}`}
+                  {auto
+                    ? `automatic${labels[row] ? ` (${row})` : ""} · ${AUTO_SOURCE[row]}${n ? ` + ${n} catalogue film${n === 1 ? "" : "s"}` : ""}`
+                    : `${n} film${n === 1 ? "" : "s"}`}
                   {!auto && row.toLowerCase() === IMPORT_ROW_KEY ? " · new Bunny imports land here" : ""}
                   {!auto && n === 0 ? " · empty, not shown yet" : ""}
                   {isHidden ? " · hidden" : ""}
@@ -200,6 +254,11 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
                 <button type="button" className={link} disabled={saving} onClick={() => toggleHidden(row)}>
                   {isHidden ? "Show" : "Hide"}
                 </button>
+                {row === "FILM6 Originals" && (
+                  <button type="button" className={link} disabled={saving} onClick={() => makeNormal(row)}>
+                    Make normal row
+                  </button>
+                )}
                 {!auto && (
                   <button type="button" className={`${link} text-red-600`} disabled={saving} onClick={() => remove(row)}>
                     Delete

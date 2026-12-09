@@ -154,9 +154,14 @@ export const loadCatalog = async () => {
     // Kept as a fallback poster if the Bunny cover cannot be loaded.
     f.youtubeId = f.youtubeId || winner.youtubeId;
   }
-  const remainingWinners = winners.filter((w) => !merged.has(w.id));
+  // An automatic row made into a normal row in the panel (autoRowsOff) no
+  // longer adds its own films; the winners still lend their details to the
+  // matching Bunny films above.
+  const off = Array.isArray(settings.autoRowsOff) ? settings.autoRowsOff : [];
+  const remainingWinners = off.includes(WINNERS_ROW) ? [] : winners.filter((w) => !merged.has(w.id));
+  const autoOriginals = off.includes(ORIGINALS_ROW) ? [] : originals;
 
-  const all = [...panelFilms, ...remainingWinners, ...originals].filter((f) => f.title && f.player);
+  const all = [...panelFilms, ...remainingWinners, ...autoOriginals].filter((f) => f.title && f.player);
 
   // One film per slug: a WAIMF winner later added in the panel shows once.
   const seen = new Set();

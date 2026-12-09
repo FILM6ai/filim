@@ -55,6 +55,9 @@ const Film6TvSchema = new mongoose.Schema(
     // keyed by the film's Watch slug: { "monkey-king-legend": "..." }.
     // A catalogue film uses its own Synopsis field first.
     synopses: { type: mongoose.Schema.Types.Mixed, default: {} },
+    // Automatic rows switched off for good (made into normal rows whose films
+    // are in the catalogue): "FILM6 Originals" and/or "WAIMF 2026 Winners".
+    autoRowsOff: [{ type: String }],
   },
   { timestamps: true },
 );
