@@ -162,6 +162,14 @@ export const loadCatalog = async () => {
   const seen = new Set();
   const films = all.filter((f) => (seen.has(f.slug) ? false : seen.add(f.slug)));
 
+  // "About the film" written in the panel for the winners and Originals
+  // (FILM6 TV > About the film). A catalogue film's own Synopsis comes first.
+  const synopses = settings.synopses && typeof settings.synopses === 'object' ? settings.synopses : {};
+  for (const f of films) {
+    const text = synopses[f.slug];
+    if (text && !(f.source === 'film6tv' && f.synopsis)) f.synopsis = text;
+  }
+
   // Rows: the panel's order first, then the automatic rows.
   const order = [...(settings.rowOrder || []), WINNERS_ROW, ORIGINALS_ROW];
   const groups = new Map();

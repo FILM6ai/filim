@@ -8,6 +8,7 @@ import { BACKEND_URL } from "@/utils/backend";
 import { uploadToCloudinary } from "@/utils/cloudinaryUpload";
 import Catalogue from "./Catalogue";
 import RowsManager from "./RowsManager";
+import AboutTexts from "./AboutTexts";
 
 // The FILM6 TV catalogue editor.
 //
@@ -229,7 +230,7 @@ const Films = () => {
             </div>
 
             <div className="mt-4">
-              <label className="text-black text-sm">Synopsis</label>
+              <label className="text-black text-sm">Synopsis (the &quot;About the film&quot; text on the film page)</label>
               <textarea
                 className={input}
                 rows={3}
@@ -353,6 +354,7 @@ const Films = () => {
             onDelete={handleDelete}
             reload={load}
           />
+          <AboutTexts films={films} settings={settings} base={base} containerId={containerId} reload={load} />
         </>
       )}
     </div>

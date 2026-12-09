@@ -50,6 +50,11 @@ const Film6TvSchema = new mongoose.Schema(
     rowLabels: { type: mongoose.Schema.Types.Mixed, default: {} },
     // Rows not shown on Watch (their films stay in the catalogue).
     hiddenRows: [{ type: String }],
+    // "About the film" text for the films that are not in the catalogue (WAIMF
+    // winners from the festival data, FILM6 Originals from the home page),
+    // keyed by the film's Watch slug: { "monkey-king-legend": "..." }.
+    // A catalogue film uses its own Synopsis field first.
+    synopses: { type: mongoose.Schema.Types.Mixed, default: {} },
   },
   { timestamps: true },
 );

@@ -305,11 +305,24 @@ export const updateFilm6Tv = async (req, res) => {
       set.rowLabels = labels;
     }
 
-    const updated = await film6tvSchema.findByIdAndUpdate(
-      doc._id,
-      { $set: set },
-      { new: true },
-    );
+    // One film's "About the film" text at a time: { synopsis: { slug, text } }.
+    const unset = {};
+    if (body.synopsis && typeof body.synopsis === "object") {
+      const slug = String(body.synopsis.slug || "").trim();
+      if (!/^[a-z0-9-]{1,120}$/.test(slug)) {
+        return res.status(400).json({ success: false, message: "Invalid film" });
+      }
+      const text = String(body.synopsis.text ?? "").trim().slice(0, 5000);
+      if (text) set[`synopses.${slug}`] = text;
+      else unset[`synopses.${slug}`] = "";
+    }
+
+    const update = {};
+    if (Object.keys(set).length) update.$set = set;
+    if (Object.keys(unset).length) update.$unset = unset;
+    const updated = Object.keys(update).length
+      ? await film6tvSchema.findByIdAndUpdate(doc._id, update, { new: true })
+      : doc;
 
     return res.status(200).json({ success: true, film6tv: updated });
   } catch (error) {

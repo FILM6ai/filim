@@ -131,34 +131,8 @@ export const WatchHero = ({ films }) => {
           </div>
         </div>
         {count > 1 && (
-          <div className='mt-10 flex items-end justify-between gap-6'>
-            {/* slide bars: the current one fills up until the next slide */}
-            <div className='flex min-w-0 items-center gap-3 sm:gap-4'>
-              <span className='whitespace-nowrap font-body text-[13px] font-semibold tabular-nums tracking-[0.12em] text-white'>
-                {String(index + 1).padStart(2, '0')}
-                <span className='text-white/40'> / {String(count).padStart(2, '0')}</span>
-              </span>
-              <div className='flex items-center gap-2 sm:gap-2.5' role='tablist' aria-label='Featured films'>
-                {films.map((f, i) => (
-                  <button
-                    key={f.id}
-                    type='button'
-                    role='tab'
-                    aria-selected={i === index}
-                    aria-label={f.title}
-                    title={f.title}
-                    onClick={() => setIndex(i)}
-                    className='group flex h-6 items-center'
-                  >
-                    <span className={`relative block h-[5px] overflow-hidden rounded-full bg-white/25 transition-all duration-300 group-hover:bg-white/45 ${i === index ? 'w-14 sm:w-24' : 'w-7 sm:w-12'}`}>
-                      {i === index && <span key={`p${index}`} className='v2-progress absolute inset-y-0 left-0 rounded-full bg-white' />}
-                      {i < index && <span className='absolute inset-0 rounded-full bg-white/70' />}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            {/* previous / next */}
+          /* previous / next: under the buttons on phones, bottom right on larger screens */
+          <div className='mt-8 flex justify-end sm:absolute sm:bottom-16 sm:right-8 sm:mt-0 lg:bottom-20 lg:right-12'>
             <div className='flex shrink-0 gap-2 sm:gap-3'>
               <HeroArrow dir={-1} onClick={() => setIndex((index - 1 + count) % count)} />
               <HeroArrow dir={1} onClick={() => setIndex((index + 1) % count)} />
