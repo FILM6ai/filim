@@ -110,7 +110,7 @@ const HeroArrow = ({ dir, onClick }) => (
     type='button'
     onClick={onClick}
     aria-label={dir < 0 ? 'Previous film' : 'Next film'}
-    className='flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-white hover:bg-white hover:text-ink sm:h-14 sm:w-14'
+    className='flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/30 text-white outline-none backdrop-blur-md focus-visible:ring-2 focus-visible:ring-white/70 transition-all duration-200 hover:scale-105 hover:border-white hover:bg-white hover:text-ink sm:h-14 sm:w-14'
   >
     <Chevron dir={dir} className='h-5 w-5 sm:h-6 sm:w-6' />
   </button>
@@ -225,34 +225,72 @@ export const FilmCard = ({ film }) => (
   </Link>
 );
 
-// A horizontal row with arrow buttons on desktop and swipe on touch.
+// A horizontal row: swipe on touch; on larger screens a discreet arrow sits
+// on the edge of the last visible film (and on the first once scrolled), only
+// when there is more to see that way.
 export const FilmRow = ({ title, films }) => {
   const track = useRef(null);
+  const [edges, setEdges] = useState({ left: false, right: false, posterH: 0 });
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return undefined;
+    const update = () => {
+      const poster = el.querySelector('.aspect-video');
+      setEdges({
+        left: el.scrollLeft > 8,
+        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 8,
+        posterH: poster ? poster.offsetHeight : 0,
+      });
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      el.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [films.length]);
+
+  // Scrolls by whole films, so the row never stops on a half-cut card.
   const move = (dir) => {
     const el = track.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: 'smooth' });
+    if (!el) return;
+    const cards = el.children;
+    const step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : el.clientWidth;
+    const perView = Math.max(1, Math.floor((el.clientWidth + 1) / step));
+    el.scrollBy({ left: dir * perView * step, behavior: 'smooth' });
   };
   if (!films.length) return null;
+
+  const edge = (dir) => (
+    <button
+      type='button'
+      onClick={() => move(dir)}
+      aria-label={dir < 0 ? 'Previous films' : 'Next films'}
+      style={{ height: edges.posterH || undefined }}
+      className={`absolute top-0 z-10 hidden w-16 items-center outline-none sm:flex ${
+        dir < 0 ? 'left-0 justify-start bg-gradient-to-r' : 'right-0 justify-end bg-gradient-to-l'
+      } from-ink/80 to-transparent opacity-70 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100`}
+    >
+      <span className='mx-2 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm'>
+        <Chevron dir={dir} className='h-4 w-4' />
+      </span>
+    </button>
+  );
+
   return (
     <section className='py-8 lg:py-10'>
       <Container full>
-        <div className='mb-5 flex items-end justify-between gap-4'>
-          <h2 className='font-display text-[24px] font-semibold text-white sm:text-[30px]'>{title}</h2>
-          {films.length > 4 && (
-            <div className='hidden gap-3 sm:flex'>
-              <button type='button' onClick={() => move(-1)} aria-label='Previous' className='flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white transition-all duration-200 hover:border-white hover:bg-white hover:text-ink'>
-                <Chevron dir={-1} />
-              </button>
-              <button type='button' onClick={() => move(1)} aria-label='Next' className='flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white transition-all duration-200 hover:border-white hover:bg-white hover:text-ink'>
-                <Chevron dir={1} />
-              </button>
-            </div>
-          )}
-        </div>
-        <div ref={track} className='v2-noscrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:gap-5 lg:px-0'>
-          {films.map((film) => (
-            <FilmCard key={film.id} film={film} />
-          ))}
+        <h2 className='mb-5 font-display text-[24px] font-semibold text-white sm:text-[30px]'>{title}</h2>
+        <div className='relative'>
+          {edges.left && edge(-1)}
+          <div ref={track} className='v2-noscrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:gap-5 lg:px-0'>
+            {films.map((film) => (
+              <FilmCard key={film.id} film={film} />
+            ))}
+          </div>
+          {edges.right && edge(1)}
         </div>
       </Container>
     </section>
