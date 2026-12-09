@@ -234,13 +234,14 @@ const Page = () => {
 
         <div className="mb-4">
   <label htmlFor="youtubeUrl" className="block font-medium mb-2">
-    YouTube Video URL
+    YouTube or Bunny Video URL
   </label>
+  <p className="text-xs text-gray-500 mb-2">A YouTube link, or Bunny&apos;s &quot;Video play URL&quot;. The video shows in the middle of the article.</p>
   <input
     type="text"
     id="youtubeUrl"
     name="youtubeUrl"
-    placeholder="https://www.youtube.com/watch?v=..."
+    placeholder="https://www.youtube.com/watch?v=...  or  https://player.mediadelivery.net/play/..."
     className="w-full border p-2 rounded"
     value={youtubeUrl}
     onChange={(e) => setYoutubeUrl(e.target.value)}

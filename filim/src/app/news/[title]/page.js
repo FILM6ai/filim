@@ -18,9 +18,20 @@ import { useFooterData, socialLink } from "@/components/V2/useFooterData";
 
 const extractYouTubeId = (url) => {
   const match = url.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
   );
   return match ? match[1] : "";
+};
+
+// The article's video: a YouTube link, or a Bunny Stream link (the "Video
+// play URL" player.mediadelivery.net/play/... or the embed link).
+const articleVideoSrc = (url) => {
+  const value = String(url || "").trim();
+  if (!value) return "";
+  const yt = extractYouTubeId(value);
+  if (yt) return playerSrc(`https://www.youtube.com/embed/${yt}`);
+  const bunny = value.match(/(?:player|iframe)\.mediadelivery\.net\/(?:play|embed)\/(\d+)\/([0-9a-f-]{36})/i);
+  return bunny ? `https://iframe.mediadelivery.net/embed/${bunny[1]}/${bunny[2]}?autoplay=false&preload=true&responsive=true` : "";
 };
 
 // The page title is already the article's <h1>. Editor bodies often repeat it
@@ -247,7 +258,7 @@ const BlogDetail = () => {
               html={singleBlog.content}
               accent="#69BDE9"
             />
-            {singleBlog.youtubeUrl && singleBlog.youtubeUrl.trim() !== "" ? (
+            {articleVideoSrc(singleBlog.youtubeUrl) ? (
               (() => {
                 const { first, second } = splitContentInHalf(
                   articleBody(singleBlog.content),
@@ -259,7 +270,7 @@ const BlogDetail = () => {
                       dangerouslySetInnerHTML={{ __html: first }}
                     />
 
-                    {/* YouTube Video - Middle */}
+                    {/* Video (YouTube or Bunny) - middle of the article */}
                     <div className="my-8">
                       <div
                         className="relative w-full"
@@ -267,10 +278,10 @@ const BlogDetail = () => {
                       >
                         <iframe
                           className="absolute top-0 left-0 w-full h-full rounded-lg"
-                          src={playerSrc(`https://www.youtube.com/embed/${extractYouTubeId(singleBlog.youtubeUrl)}`)}
-                          title="YouTube video"
+                          src={articleVideoSrc(singleBlog.youtubeUrl)}
+                          title={singleBlog.title || "Video"}
                           frameBorder="0"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                           allowFullScreen
                         />
                       </div>

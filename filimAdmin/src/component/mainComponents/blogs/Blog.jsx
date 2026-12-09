@@ -196,10 +196,11 @@ const Blog = () => {
             />
           </div>
           <div className="mt-4">
-            <h1 className="text-black">YOUTUBE VIDEO URL</h1>
+            <h1 className="text-black">YOUTUBE OR BUNNY VIDEO URL</h1>
+            <p className="text-xs text-gray-500 mt-1">A YouTube link, or Bunny&apos;s &quot;Video play URL&quot;. The video shows in the middle of the article.</p>
             <input
               type="text"
-              placeholder="https://www.youtube.com/watch?v=..."
+              placeholder="https://www.youtube.com/watch?v=...  or  https://player.mediadelivery.net/play/..."
               className="border border-black px-3 py-2 mt-2 outline-0 w-full"
               name="youtubeUrl"
               value={youtubeUrl}
