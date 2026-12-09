@@ -152,37 +152,43 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
     }
   };
 
-  // FILM6 Originals -> a normal row: its home page videos become catalogue
-  // films in a row of the same (shown) name, and the automatic row stops.
+  // An automatic row -> a normal row whose films are the catalogue's.
+  // FILM6 Originals: the home page videos are copied into the catalogue.
+  // WAIMF winners: the festival films stop being added; catalogue films
+  // already put in that row stay in it.
   const makeNormal = async (row) => {
     const name = labels[row] || row;
-    if (
-      !window.confirm(
-        `Make "${name}" a normal row? Its films (the videos of the home page) are added to the catalogue in the row "${name}", where you can edit, move or hide them one by one. The home page itself does not change.`,
-      )
-    )
-      return;
+    const isOriginals = row === "FILM6 Originals";
+    const message = isOriginals
+      ? `Make "${name}" a normal row? Its films (the videos of the home page) are added to the catalogue in the row "${name}", where you can edit, move or hide them one by one. The home page itself does not change.`
+      : `Make "${name}" a normal row? The WAIMF award winners stop being added to Watch automatically: only the films of your catalogue are shown (the winners already uploaded to Bunny stay). The winners that play only from YouTube leave Watch - add them from Bunny when ready.`;
+    if (!window.confirm(message)) return;
     setSaving(true);
     try {
-      const { data } = await axios.get(`${base.replace(/\/film6tv$/, "")}/home/gethome`);
-      const home = data?.home?.[0] || {};
-      const videos = [home.videos, home.videos2].filter((v) => v?.youtubeUrl && v?.title);
-      const existing = new Set(films.map((f) => String(f.title || "").trim().toLowerCase()));
       let added = 0;
-      for (const v of videos) {
-        if (existing.has(String(v.title).trim().toLowerCase())) continue;
-        const link = String(v.youtubeUrl);
-        const bunny = /mediadelivery\.net|b-cdn\.net|bunny/i.test(link);
-        await axios.post(`${base}/film`, {
-          title: String(v.title).trim(),
-          synopsis: v.description || "",
-          director: "FILM6",
-          category: name,
-          provider: bunny ? "bunny" : "youtube",
-          ...(bunny ? { bunnyVideoId: link } : { youtubeUrl: link }),
-          published: true,
-        });
-        added += 1;
+      if (isOriginals) {
+        const { data } = await axios.get(`${base.replace(/\/film6tv$/, "")}/home/gethome`);
+        const home = data?.home?.[0] || {};
+        const videos = [home.videos, home.videos2].filter((v) => v?.youtubeUrl && v?.title);
+        const existing = new Set(films.map((f) => String(f.title || "").trim().toLowerCase()));
+        for (const v of videos) {
+          if (existing.has(String(v.title).trim().toLowerCase())) continue;
+          const link = String(v.youtubeUrl);
+          const bunny = /mediadelivery\.net|b-cdn\.net|bunny/i.test(link);
+          await axios.post(`${base}/film`, {
+            title: String(v.title).trim(),
+            synopsis: v.description || "",
+            director: "FILM6",
+            category: name,
+            provider: bunny ? "bunny" : "youtube",
+            ...(bunny ? { bunnyVideoId: link } : { youtubeUrl: link }),
+            published: true,
+          });
+          added += 1;
+        }
+      } else if (name !== row) {
+        // Catalogue films put in this row keep it under its shown name.
+        await moveFilms(row, name);
       }
       const list = order.map((r) => (r === row ? name : r)).filter((r, i, a) => a.indexOf(r) === i);
       const nextLabels = { ...labels };
@@ -193,7 +199,12 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
         rowLabels: nextLabels,
         autoRowsOff: [...new Set([...(settings?.autoRowsOff || []), row])],
       });
-      toast.success(`"${name}" is now a normal row (${added} film${added === 1 ? "" : "s"} added to the catalogue)`, { containerId });
+      toast.success(
+        isOriginals
+          ? `"${name}" is now a normal row (${added} film${added === 1 ? "" : "s"} added to the catalogue)`
+          : `"${name}" is now a normal row - Watch shows only your catalogue films`,
+        { containerId },
+      );
       await reload();
     } catch (error) {
       toast.error(error?.response?.data?.message || "Could not convert the row", { containerId });
@@ -254,7 +265,7 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
                 <button type="button" className={link} disabled={saving} onClick={() => toggleHidden(row)}>
                   {isHidden ? "Show" : "Hide"}
                 </button>
-                {row === "FILM6 Originals" && (
+                {auto && (
                   <button type="button" className={link} disabled={saving} onClick={() => makeNormal(row)}>
                     Make normal row
                   </button>

@@ -8,7 +8,6 @@ import { BACKEND_URL } from "@/utils/backend";
 import { uploadToCloudinary } from "@/utils/cloudinaryUpload";
 import Catalogue from "./Catalogue";
 import RowsManager from "./RowsManager";
-import AboutTexts from "./AboutTexts";
 
 // The FILM6 TV catalogue editor.
 //
@@ -354,7 +353,6 @@ const Films = () => {
             onDelete={handleDelete}
             reload={load}
           />
-          <AboutTexts films={films} settings={settings} base={base} containerId={containerId} reload={load} />
         </>
       )}
     </div>
