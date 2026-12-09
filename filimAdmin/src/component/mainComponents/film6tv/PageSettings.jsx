@@ -70,7 +70,7 @@ const PageSettings = () => {
       }
     } catch (error) {
       console.error("Failed to save FILM6 TV settings:", error);
-      toast.error("Save failed", { containerId });
+      toast.error(error?.response?.data?.message || "Save failed", { containerId, autoClose: 8000 });
     } finally {
       setSaving(false);
     }
@@ -211,11 +211,21 @@ const PageSettings = () => {
               never shown on the website.{" "}
               {hasBunnyKey ? <b className="text-green-700">A key is saved.</b> : <b className="text-red-600">No key saved yet.</b>}
             </p>
+            {/* A text field shown as dots, not type="password": browsers autofill
+                the saved admin login password into password fields, and that
+                replaced the real key once. */}
             <input
               className={input}
-              type="password"
+              type="text"
+              name="bunny-stream-access-key"
               autoComplete="off"
-              placeholder={hasBunnyKey ? "Saved - type a new one only to replace it" : "Paste the API key"}
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              data-lpignore="true"
+              data-1p-ignore="true"
+              style={{ WebkitTextSecurity: "disc" }}
+              placeholder={hasBunnyKey ? "Saved - paste a new one only to replace it" : "Paste the API key"}
               value={bunnyApiKey}
               onChange={(e) => setBunnyApiKey(e.target.value)}
             />

@@ -284,8 +284,35 @@ export const updateFilm6Tv = async (req, res) => {
     }
     // The key is write-only: an empty value leaves the saved one in place, so
     // saving the page (which never receives the key back) cannot erase it.
+    // A browser can autofill a saved login password into this field, which
+    // then replaced the real key (9 Dec). So a new key must look like a Bunny
+    // key and is checked with Bunny before it replaces the saved one.
     if (typeof body.bunnyApiKey === "string" && body.bunnyApiKey.trim()) {
-      set.bunnyApiKey = body.bunnyApiKey.trim();
+      const key = body.bunnyApiKey.trim();
+      if (!/^[A-Za-z0-9-]{30,100}$/.test(key)) {
+        return res.status(400).json({
+          success: false,
+          message: "That is not a Bunny API key (copy it from Bunny > Stream > your library > API). Nothing was saved.",
+        });
+      }
+      const libraryId = String(body.bunnyLibraryId ?? doc.bunnyLibraryId ?? "").trim();
+      if (libraryId) {
+        try {
+          const r = await fetch(
+            `https://video.bunnycdn.com/library/${encodeURIComponent(libraryId)}/videos?page=1&itemsPerPage=1`,
+            { headers: { AccessKey: key, accept: "application/json" }, signal: AbortSignal.timeout(8000) },
+          );
+          if (r.status === 401 || r.status === 403) {
+            return res.status(400).json({
+              success: false,
+              message: "Bunny refused this API key for this library ID. Nothing was saved - the previous key is kept.",
+            });
+          }
+        } catch {
+          // Bunny unreachable: save it anyway, the import will tell.
+        }
+      }
+      set.bunnyApiKey = key;
     }
     const rowName = (v) => String(v ?? "").trim().slice(0, 80);
     if (Array.isArray(body.rowOrder)) {
