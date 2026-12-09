@@ -128,7 +128,7 @@ export const WatchHero = ({ films }) => {
 
   useEffect(() => {
     if (count < 2) return undefined;
-    timer.current = setTimeout(() => setIndex((i) => (i + 1) % count), 8000);
+    timer.current = setTimeout(() => setIndex((i) => (i + 1) % count), 5300);
     return () => clearTimeout(timer.current);
   }, [index, count]);
 
