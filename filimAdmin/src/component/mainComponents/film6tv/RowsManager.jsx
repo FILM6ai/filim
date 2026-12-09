@@ -15,7 +15,7 @@ import { toast } from "react-toastify";
 const AUTO_ROWS = ["WAIMF 2026 Winners", "FILM6 Originals"];
 // Bunny imports land in this row; on Watch, an imported film that is a WAIMF
 // winner joins the winners row instead.
-const IMPORT_ROW = "New on FILM6";
+const IMPORT_ROW_KEY = "new on film6";
 
 const RowsManager = ({ films, settings, base, containerId, reload }) => {
   const counts = useMemo(() => {
@@ -64,8 +64,11 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
       await axios.put(`${base}/settings`, patch);
       if (message) toast.success(message, { containerId });
       await reload();
-    } catch {
-      toast.error("Could not save", { containerId });
+    } catch (error) {
+      toast.error(
+        error?.response?.status === 401 ? "Your login has expired - log out and log in again, then retry" : "Could not save",
+        { containerId },
+      );
     } finally {
       setSaving(false);
     }
@@ -79,9 +82,10 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
   };
 
   const add = () => {
-    const name = newRow.trim().slice(0, 80);
+    // Empty box: ask for the name instead of a button that seems dead.
+    const name = (newRow.trim() || (window.prompt("Name of the new row:") || "").trim()).slice(0, 80);
     if (!name) return;
-    if (order.includes(name)) {
+    if (order.some((r) => r.toLowerCase() === name.toLowerCase() || (labels[r] || "").toLowerCase() === name.toLowerCase())) {
       toast.info(`"${name}" already exists`, { containerId });
       return;
     }
@@ -122,7 +126,7 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
     let target = "";
     if (n > 0) {
       const others = order.filter((r) => r !== row && !AUTO_ROWS.includes(r));
-      const suggestion = others[0] || IMPORT_ROW;
+      const suggestion = others[0] || "New on FILM6";
       target = (window.prompt(`"${row}" has ${n} film${n === 1 ? "" : "s"}. Move them to which row? (type the row name)`, suggestion) || "").trim();
       if (!target) return;
       if (target === row) return;
@@ -179,7 +183,7 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
                 {labels[row] || row}
                 <span className="ml-2 text-xs font-normal text-gray-500 no-underline">
                   {auto ? `automatic${labels[row] ? ` (${row})` : ""}` : `${n} film${n === 1 ? "" : "s"}`}
-                  {!auto && row === IMPORT_ROW ? " · WAIMF winners imported here show in the winners row" : ""}
+                  {!auto && row.toLowerCase() === IMPORT_ROW_KEY ? " · new Bunny imports land here" : ""}
                   {!auto && n === 0 ? " · empty, not shown yet" : ""}
                   {isHidden ? " · hidden" : ""}
                 </span>
@@ -211,7 +215,7 @@ const RowsManager = ({ films, settings, base, containerId, reload }) => {
           onChange={(e) => setNewRow(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && add()}
         />
-        <button type="button" onClick={add} disabled={!newRow.trim() || saving} className="border border-black bg-white px-4 py-2 text-black disabled:opacity-40">
+        <button type="button" onClick={add} disabled={saving} className="border border-black bg-black px-4 py-2 font-semibold text-white disabled:opacity-40">
           + Add row
         </button>
       </div>

@@ -398,6 +398,12 @@ export const importFromBunny = async (req, res) => {
       }
     }
 
+    // New imports go to the "New on FILM6" row - under the name it has now if
+    // it was renamed with other capitals (e.g. "NEW on FILM6").
+    const importRow =
+      (await filmSchema.distinct("category")).find((c) => String(c || "").trim().toLowerCase() === "new on film6") ||
+      "New on FILM6";
+
     // Bunny status 4 = finished encoding (3 = still processing, 5 = failed).
     let created = 0;
     let processing = 0;
@@ -420,7 +426,7 @@ export const importFromBunny = async (req, res) => {
         bunnyVideoId: v.guid,
         bunnyThumbnail: thumbOf(v),
         duration: bunnyMinutes(v.length),
-        category: "New on FILM6",
+        category: importRow,
         published: true,
       });
       created += 1;
