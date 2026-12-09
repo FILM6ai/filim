@@ -82,7 +82,7 @@ const PageSettings = () => {
     setImportResult("");
     try {
       const { data } = await axios.post(`${BACKEND_URL}/api/film6tv/bunny/import`);
-      const parts = [`${data.created} new film${data.created === 1 ? "" : "s"} added`];
+      const parts = [`${data.created} new film${data.created === 1 ? "" : "s"} added (off Watch until you switch them on)`];
       if (data.alreadyThere) parts.push(`${data.alreadyThere} already in the catalogue`);
       if (data.coversUpdated) parts.push(`${data.coversUpdated} cover${data.coversUpdated === 1 ? "" : "s"} updated from Bunny`);
       if (data.processing) parts.push(`${data.processing} still processing on Bunny (press again later)`);
@@ -243,8 +243,8 @@ const PageSettings = () => {
             </div>
             <p className="text-xs text-gray-500 mt-2">
               Adds every finished video from your Bunny library that is not on FILM6 TV yet, as a
-              film in the row &quot;New on FILM6&quot;. Then edit each film above (title, synopsis, row,
-              featured). Pressing it again adds new uploads and picks up any cover (thumbnail) you
+              film in the row &quot;New on FILM6&quot;, switched OFF (not on Watch yet). Then edit each film
+              (title, synopsis, row) and turn &quot;On Watch&quot; on in the catalogue when it is ready. Pressing it again adds new uploads and picks up any cover (thumbnail) you
               changed in Bunny since.
             </p>
           </div>

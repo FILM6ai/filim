@@ -504,7 +504,9 @@ export const importFromBunny = async (req, res) => {
         bunnyThumbnail: thumbOf(v),
         duration: bunnyMinutes(v.length),
         category: importRow,
-        published: true,
+        // Imported films start OFF Watch (Francois, 9 Dec): switch each one on
+        // in the catalogue once it is ready.
+        published: false,
       });
       created += 1;
     }
