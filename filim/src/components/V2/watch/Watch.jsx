@@ -52,6 +52,23 @@ const Laurel = ({ children }) => (
   </span>
 );
 
+export const Chevron = ({ dir = 1, className = 'h-5 w-5' }) => (
+  <svg viewBox='0 0 24 24' className={className} fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden>
+    <path d={dir < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
+  </svg>
+);
+
+const HeroArrow = ({ dir, onClick }) => (
+  <button
+    type='button'
+    onClick={onClick}
+    aria-label={dir < 0 ? 'Previous film' : 'Next film'}
+    className='flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-white hover:bg-white hover:text-ink sm:h-14 sm:w-14'
+  >
+    <Chevron dir={dir} className='h-5 w-5 sm:h-6 sm:w-6' />
+  </button>
+);
+
 /* ---------------------------------------------------------------- hero -- */
 
 // The big poster header, like Wonder TV: one featured film at a time, a slow
@@ -114,18 +131,38 @@ export const WatchHero = ({ films }) => {
           </div>
         </div>
         {count > 1 && (
-          <div className='mt-10 flex gap-2' role='tablist' aria-label='Featured films'>
-            {films.map((f, i) => (
-              <button
-                key={f.id}
-                type='button'
-                role='tab'
-                aria-selected={i === index}
-                aria-label={f.title}
-                onClick={() => setIndex(i)}
-                className={`h-[3px] rounded-full transition-all duration-300 ${i === index ? 'w-12 bg-white' : 'w-6 bg-white/30 hover:bg-white/60'}`}
-              />
-            ))}
+          <div className='mt-10 flex items-end justify-between gap-6'>
+            {/* slide bars: the current one fills up until the next slide */}
+            <div className='flex min-w-0 items-center gap-3 sm:gap-4'>
+              <span className='whitespace-nowrap font-body text-[13px] font-semibold tabular-nums tracking-[0.12em] text-white'>
+                {String(index + 1).padStart(2, '0')}
+                <span className='text-white/40'> / {String(count).padStart(2, '0')}</span>
+              </span>
+              <div className='flex items-center gap-2 sm:gap-2.5' role='tablist' aria-label='Featured films'>
+                {films.map((f, i) => (
+                  <button
+                    key={f.id}
+                    type='button'
+                    role='tab'
+                    aria-selected={i === index}
+                    aria-label={f.title}
+                    title={f.title}
+                    onClick={() => setIndex(i)}
+                    className='group flex h-6 items-center'
+                  >
+                    <span className={`relative block h-[5px] overflow-hidden rounded-full bg-white/25 transition-all duration-300 group-hover:bg-white/45 ${i === index ? 'w-14 sm:w-24' : 'w-7 sm:w-12'}`}>
+                      {i === index && <span key={`p${index}`} className='v2-progress absolute inset-y-0 left-0 rounded-full bg-white' />}
+                      {i < index && <span className='absolute inset-0 rounded-full bg-white/70' />}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            {/* previous / next */}
+            <div className='flex shrink-0 gap-2 sm:gap-3'>
+              <HeroArrow dir={-1} onClick={() => setIndex((index - 1 + count) % count)} />
+              <HeroArrow dir={1} onClick={() => setIndex((index + 1) % count)} />
+            </div>
           </div>
         )}
       </Container>
@@ -173,12 +210,12 @@ export const FilmRow = ({ title, films }) => {
         <div className='mb-5 flex items-end justify-between gap-4'>
           <h2 className='font-display text-[24px] font-semibold text-white sm:text-[30px]'>{title}</h2>
           {films.length > 4 && (
-            <div className='hidden gap-2 sm:flex'>
-              <button type='button' onClick={() => move(-1)} aria-label='Previous' className='flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white hover:border-white/50'>
-                ‹
+            <div className='hidden gap-3 sm:flex'>
+              <button type='button' onClick={() => move(-1)} aria-label='Previous' className='flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white transition-all duration-200 hover:border-white hover:bg-white hover:text-ink'>
+                <Chevron dir={-1} />
               </button>
-              <button type='button' onClick={() => move(1)} aria-label='Next' className='flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white hover:border-white/50'>
-                ›
+              <button type='button' onClick={() => move(1)} aria-label='Next' className='flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white transition-all duration-200 hover:border-white hover:bg-white hover:text-ink'>
+                <Chevron dir={1} />
               </button>
             </div>
           )}
