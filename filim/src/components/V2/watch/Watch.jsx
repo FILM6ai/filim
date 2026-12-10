@@ -301,7 +301,11 @@ export const WatchHero = ({ films }) => {
           <h1 className='mt-5 font-display text-[38px] font-semibold uppercase leading-[0.98] tracking-[0.04em] text-white sm:text-[56px] lg:text-[72px]'>
             {film.title}
           </h1>
-          {film.by && <p className='mt-4 font-body text-[16px] text-white/70'>by {film.by}</p>}
+          {film.by && (
+            <p className='mt-4 font-body text-[16px] text-white/60'>
+              by <span className='font-semibold text-[#E5C46B]'>{film.by}</span>
+            </p>
+          )}
           {film.synopsis && <p className='mt-4 max-w-[56ch] font-body text-[16px] leading-[1.6] text-white/70 line-clamp-3'>{film.synopsis}</p>}
           <div className='mt-8 flex flex-wrap items-center gap-4'>
             {/* plays the film full screen, right here */}
