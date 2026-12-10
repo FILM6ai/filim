@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Home, Menu, X } from 'lucide-react';
 import { FaInstagram, FaTiktok, FaXTwitter, FaYoutube } from 'react-icons/fa6';
 import { useFooterData, socialLink } from './useFooterData';
 import { useHasSession } from '@/utils/creatorApi';
@@ -12,7 +12,8 @@ import { useHasSession } from '@/utils/creatorApi';
 // HOME - WATCH - STUDIO - PRODUCTION - FESTIVAL - NEWS. Contact moved to the
 // footer. The button on the right is CREATOR SPACE (Francois, 1 Dec).
 const LINKS = [
-  { name: 'Home', href: '/' },
+  // a small house icon in the desktop bar, so WATCH stands out (Francois, 10 Dec)
+  { name: 'Home', href: '/', icon: true },
   // Watch public since 10 Dec (Francois: "let's put online").
   { name: 'Watch', href: '/watch', glow: true },
   { name: 'Studio', href: '/studio' },
@@ -72,7 +73,14 @@ const NavbarV2 = () => {
               }`}
               style={item.glow ? { textShadow: '0 0 12px rgba(105,189,233,.55)' } : undefined}
             >
-              {item.name}
+              {item.icon ? (
+                <>
+                  <Home aria-hidden className='h-[17px] w-[17px]' strokeWidth={1.8} />
+                  <span className='sr-only'>{item.name}</span>
+                </>
+              ) : (
+                item.name
+              )}
               {item.star && (
                 <span aria-hidden className='ml-1 inline-block -translate-y-[3px] text-[10px] text-ice'>
                   ✦

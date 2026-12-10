@@ -287,7 +287,7 @@ export const WatchHero = ({ films }) => {
         className='absolute inset-0'
         style={{
           background:
-            'linear-gradient(90deg, rgba(7,8,12,.95) 0%, rgba(7,8,12,.6) 40%, rgba(7,8,12,.1) 75%), linear-gradient(0deg, rgba(7,8,12,1) 0%, rgba(7,8,12,0) 40%)',
+            'linear-gradient(90deg, rgba(7,8,12,.86) 0%, rgba(7,8,12,.48) 40%, rgba(7,8,12,.04) 75%), linear-gradient(0deg, rgba(7,8,12,1) 0%, rgba(7,8,12,0) 36%)',
         }}
       />
       <Container full className='relative flex h-full flex-col justify-end pb-16 lg:pb-20'>
