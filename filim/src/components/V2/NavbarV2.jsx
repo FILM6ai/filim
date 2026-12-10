@@ -14,11 +14,11 @@ import { useHasSession } from '@/utils/creatorApi';
 const LINKS = [
   { name: 'Home', href: '/' },
   // Watch public since 10 Dec (Francois: "let's put online").
-  { name: 'Watch', href: '/watch' },
+  { name: 'Watch', href: '/watch', glow: true },
   { name: 'Studio', href: '/studio' },
   { name: 'Production', href: '/production' },
   { name: 'Festival', href: '/WAIMF/festival' },
-  { name: 'News', href: '/news' },
+  { name: 'News', href: '/news', star: true },
 ];
 
 const isActive = (pathname, href) =>
@@ -61,16 +61,30 @@ const NavbarV2 = () => {
           <img src='/film6-logo.png' alt='FILM6' className='h-9 w-auto sm:h-10' />
         </Link>
 
-        <nav className='hidden lg:flex items-center gap-1' aria-label='Main'>
+        {/* a little right of centre (Francois, 10 Dec) */}
+        <nav className='hidden lg:flex items-center gap-1 lg:ml-10 xl:ml-24' aria-label='Main'>
           {LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={`rounded-full px-4 py-2 font-body text-[13px] font-medium uppercase tracking-[0.16em] transition-colors ${
-                isActive(pathname, item.href) ? 'text-white bg-white/10' : 'text-white/70 hover:text-white'
+              className={`relative rounded-full px-4 py-2 font-body text-[13px] font-medium uppercase tracking-[0.16em] transition-colors ${
+                isActive(pathname, item.href) ? 'text-white bg-white/10' : item.glow ? 'text-white hover:text-white' : 'text-white/70 hover:text-white'
               }`}
+              style={item.glow ? { textShadow: '0 0 12px rgba(105,189,233,.55)' } : undefined}
             >
               {item.name}
+              {item.star && (
+                <span aria-hidden className='ml-1 inline-block -translate-y-[3px] text-[10px] text-ice'>
+                  ✦
+                </span>
+              )}
+              {/* WATCH: a soft glow under the word */}
+              {item.glow && (
+                <>
+                  <span aria-hidden className='v2-navglow pointer-events-none absolute -bottom-1 left-1/2 h-[9px] w-[85%] -translate-x-1/2 rounded-full bg-ice blur-[8px]' />
+                  <span aria-hidden className='pointer-events-none absolute bottom-0.5 left-1/2 h-px w-[55%] -translate-x-1/2 bg-gradient-to-r from-transparent via-ice to-transparent' />
+                </>
+              )}
             </Link>
           ))}
         </nav>
@@ -111,8 +125,14 @@ const NavbarV2 = () => {
                 className={`border-b border-white/5 py-4 font-display text-[22px] ${
                   isActive(pathname, item.href) ? 'text-ice' : 'text-white'
                 }`}
+                style={item.glow ? { textShadow: '0 0 16px rgba(105,189,233,.6)' } : undefined}
               >
                 {item.name}
+                {item.star && (
+                  <span aria-hidden className='ml-2 inline-block -translate-y-[6px] text-[13px] text-ice'>
+                    ✦
+                  </span>
+                )}
               </Link>
             ))}
           </nav>

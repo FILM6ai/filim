@@ -281,11 +281,13 @@ h1,h2,h3,h4,h5,h6{
 /* FILM6 V2 Watch: slow zoom on the header still, text rising in, rows without scrollbars. */
 @keyframes v2-kenburns { from { transform: scale(1.02); } to { transform: scale(1.12); } }
 .v2-kenburns { animation: v2-kenburns 9s ease-out forwards; }
+@keyframes v2-navglow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.v2-navglow { animation: v2-navglow 3.2s ease-in-out infinite; }
 @keyframes v2-fadeup { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .v2-fadeup { animation: v2-fadeup .8s ease-out both; }
 .v2-noscrollbar { scrollbar-width: none; }
 .v2-noscrollbar::-webkit-scrollbar { display: none; }
-@media (prefers-reduced-motion: reduce) { .v2-kenburns, .v2-fadeup { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .v2-kenburns, .v2-fadeup, .v2-navglow { animation: none; } }
 
 /* FILM6 V2 article pages: the editor stores colours inline (mostly black on
    transparent), which would vanish on the dark page. Text follows the page;
