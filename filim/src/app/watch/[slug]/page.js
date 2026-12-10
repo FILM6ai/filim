@@ -23,7 +23,7 @@ const ShareIcon = ({ name }) => (
 );
 
 // One film on FILM6 Watch: a cinematic header (cover, title, award, details,
-// Play), the player once Play is pressed, the full details, and "More like
+// Play), the player once Play is pressed, the details box, and "More like
 // this" - the same row first, then the rest of the catalogue.
 export default function WatchFilmPage() {
   const { slug } = useParams();
@@ -153,7 +153,7 @@ export default function WatchFilmPage() {
             {meta.length > 0 && (
               <p className='mt-3 font-body text-[13px] uppercase leading-[1.8] tracking-[0.14em] text-white/50'>{meta.join('  ·  ')}</p>
             )}
-            {film.synopsis && <p className='mt-5 max-w-[60ch] font-body text-[16px] leading-[1.65] text-white/75 line-clamp-4'>{film.synopsis}</p>}
+            {film.synopsis && <p className='mt-5 max-w-[60ch] whitespace-pre-line font-body text-[16px] leading-[1.65] text-white/75'>{film.synopsis}</p>}
             <div className='mt-8 flex flex-wrap items-center gap-4'>
               <button
                 type='button'
@@ -219,31 +219,24 @@ export default function WatchFilmPage() {
         </section>
       )}
 
-      {/* details */}
+      {/* details: the synopsis is already in the header (Francois: no
+          repeated "About the film"), so only the facts, on the left */}
       <section className='py-10'>
         <Container full>
-          <div className='grid gap-10 lg:grid-cols-[1.4fr_.6fr]'>
-            <div>
-              <h2 className='font-display text-[24px] font-semibold'>About the film</h2>
-              <p className='mt-4 max-w-[68ch] whitespace-pre-line font-body text-[16px] leading-[1.75] text-white/70'>
-                {film.synopsis || 'More about this film soon.'}
-              </p>
-            </div>
-            <dl className='h-fit space-y-4 rounded-[18px] border border-white/10 bg-panel p-6 font-body text-[14px]'>
-              {[
-                ['By', film.by],
-                ['Year', film.year],
-                ['Duration', film.duration],
-              ]
-                .filter(([, v]) => v)
-                .map(([k, v]) => (
-                  <div key={k} className='flex justify-between gap-4 border-b border-white/5 pb-3 last:border-0 last:pb-0'>
-                    <dt className='text-white/50'>{k}</dt>
-                    <dd className='text-right text-white'>{v}</dd>
-                  </div>
-                ))}
-            </dl>
-          </div>
+          <dl className='w-full max-w-[460px] space-y-4 rounded-[18px] border border-white/10 bg-panel p-6 font-body text-[14px]'>
+            {[
+              ['By', film.by],
+              ['Year', film.year],
+              ['Duration', film.duration],
+            ]
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div key={k} className='flex justify-between gap-4 border-b border-white/5 pb-3 last:border-0 last:pb-0'>
+                  <dt className='text-white/50'>{k}</dt>
+                  <dd className='text-right text-white'>{v}</dd>
+                </div>
+              ))}
+          </dl>
         </Container>
       </section>
 
