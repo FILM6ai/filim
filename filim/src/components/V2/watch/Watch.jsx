@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Container, PlayIcon } from '../ui';
 
 /* -------------------------------------------------------------- poster -- */
@@ -117,6 +117,96 @@ const HeroArrow = ({ dir, onClick }) => (
   </button>
 );
 
+/* ------------------------------------------------------ full screen -- */
+
+// Plays a film full screen straight from a click (Francois, 10 Dec). Browsers
+// only allow full screen inside the click itself, so the player box is always
+// in the page and the click asks for full screen on it at once; the film
+// then loads inside. Leaving full screen (Esc, the browser's button or the X)
+// closes it. Where a page element cannot go full screen (iPhone), the box
+// simply covers the whole window.
+export const useFullscreenPlayer = () => {
+  const boxRef = useRef(null);
+  const [film, setFilm] = useState(null);
+
+  const close = useCallback(() => {
+    setFilm(null);
+    const fs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fs) (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
+  }, []);
+
+  useEffect(() => {
+    const onChange = () => {
+      if (!(document.fullscreenElement || document.webkitFullscreenElement)) setFilm(null);
+    };
+    document.addEventListener('fullscreenchange', onChange);
+    document.addEventListener('webkitfullscreenchange', onChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange);
+      document.removeEventListener('webkitfullscreenchange', onChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!film) return undefined;
+    const onKey = (e) => e.key === 'Escape' && close();
+    document.addEventListener('keydown', onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [film, close]);
+
+  const open = (f) => {
+    if (!f?.player) return;
+    setFilm(f);
+    const el = boxRef.current;
+    const request = el && (el.requestFullscreen || el.webkitRequestFullscreen);
+    if (request) {
+      try {
+        request.call(el)?.catch?.(() => {});
+      } catch {
+        // no full screen here: the box still covers the window
+      }
+    }
+  };
+
+  const player = (
+    <div
+      ref={boxRef}
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-black transition-opacity ${film ? 'opacity-100' : 'pointer-events-none invisible opacity-0'}`}
+      role={film ? 'dialog' : undefined}
+      aria-label={film ? film.title : undefined}
+      aria-hidden={!film}
+    >
+      {film && (
+        <>
+          <iframe
+            key={film.slug}
+            className='h-full w-full'
+            src={film.player}
+            title={film.title}
+            allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
+            allowFullScreen
+          />
+          <button
+            type='button'
+            onClick={close}
+            aria-label='Close the film'
+            className='absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-[22px] leading-none text-white backdrop-blur-sm hover:bg-white hover:text-ink'
+          >
+            ×
+          </button>
+        </>
+      )}
+    </div>
+  );
+
+  return { open, close, player };
+};
+
 /* ---------------------------------------------------------------- hero -- */
 
 // The big poster header, like Wonder TV: one featured film at a time, a slow
@@ -124,6 +214,7 @@ const HeroArrow = ({ dir, onClick }) => (
 export const WatchHero = ({ films }) => {
   const [index, setIndex] = useState(0);
   const [bars, setBars] = useState({});
+  const fullscreen = useFullscreenPlayer();
   // false for the first frame, so the first slide also gets its slow zoom
   const [started, setStarted] = useState(false);
   const timer = useRef(null);
@@ -200,13 +291,14 @@ export const WatchHero = ({ films }) => {
           {film.by && <p className='mt-4 font-body text-[16px] text-white/70'>by {film.by}</p>}
           {film.synopsis && <p className='mt-4 max-w-[56ch] font-body text-[16px] leading-[1.6] text-white/70 line-clamp-3'>{film.synopsis}</p>}
           <div className='mt-8 flex flex-wrap items-center gap-4'>
-            {/* ?play=1: the film page opens with the player already playing */}
-            <Link
-              href={`/watch/${film.slug}?play=1`}
+            {/* plays the film full screen, right here */}
+            <button
+              type='button'
+              onClick={() => fullscreen.open(film)}
               className='inline-flex items-center gap-3 rounded-full bg-white px-7 py-3.5 font-body text-[14px] font-bold uppercase tracking-[0.14em] text-ink hover:bg-ice'
             >
               <PlayIcon /> Start watching
-            </Link>
+            </button>
             <Link href={`/watch/${film.slug}`} className='font-body text-[14px] text-white/75 underline-offset-4 hover:text-white hover:underline'>
               More info
             </Link>
@@ -222,6 +314,7 @@ export const WatchHero = ({ films }) => {
           </div>
         )}
       </Container>
+      {fullscreen.player}
     </section>
   );
 };

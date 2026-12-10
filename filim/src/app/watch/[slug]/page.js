@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import Loading from '@/components/faq/Loading';
 import { loadCatalog } from '@/utils/watchCatalog';
-import { FilmRow, Poster } from '@/components/V2/watch/Watch';
+import { FilmRow, Poster, useFullscreenPlayer } from '@/components/V2/watch/Watch';
 import { Container, PlayIcon } from '@/components/V2/ui';
 
 const ICONS = {
@@ -35,6 +35,7 @@ export default function WatchFilmPage() {
   const [bars, setBars] = useState(undefined);
   const playerRef = useRef(null);
   const shareRef = useRef(null);
+  const fullscreen = useFullscreenPlayer();
 
   // Close the share menu on a click outside it or on Escape.
   useEffect(() => {
@@ -101,10 +102,8 @@ export default function WatchFilmPage() {
   // no redundant WAIMF mentions, no row name).
   const meta = [film.duration, film.year].filter(Boolean);
 
-  const play = () => {
-    setPlaying(true);
-    setTimeout(() => playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
-  };
+  // Play film: full screen, like Start watching on the Watch page.
+  const play = () => fullscreen.open(film);
 
   const pageUrl = typeof window !== 'undefined' ? window.location.href : `https://film6.ai/watch/${film.slug}`;
   const shareText = `${film.title} on FILM6`;
@@ -126,6 +125,7 @@ export default function WatchFilmPage() {
 
   return (
     <main className='bg-ink text-white'>
+      {fullscreen.player}
       {/* header */}
       {/* not overflow-hidden itself, so the Share menu can open past its edge */}
       <section className='relative z-10 min-h-[78svh]'>
