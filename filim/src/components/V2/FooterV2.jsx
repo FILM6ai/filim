@@ -24,7 +24,7 @@ const COLUMNS = [
   {
     title: 'Watch',
     links: [
-      // FILM6 Watch: hidden until the filmmakers' permissions are in (1 Dec).
+      { name: 'FILM6 Watch', href: '/watch' },
       { name: 'Production', href: '/production' },
       { name: 'WAIMF Selection', href: 'https://www.waimf.org/selection' },
     ],

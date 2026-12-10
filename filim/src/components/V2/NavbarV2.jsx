@@ -13,9 +13,8 @@ import { useHasSession } from '@/utils/creatorApi';
 // footer. The button on the right is CREATOR SPACE (Francois, 1 Dec).
 const LINKS = [
   { name: 'Home', href: '/' },
-  // WATCH stays out of the menu until Francois has the filmmakers' written
-  // permission (1 Dec). The page works at /watch; put this line back then.
-  // { name: 'Watch', href: '/watch' },
+  // Watch public since 10 Dec (Francois: "let's put online").
+  { name: 'Watch', href: '/watch' },
   { name: 'Studio', href: '/studio' },
   { name: 'Production', href: '/production' },
   { name: 'Festival', href: '/WAIMF/festival' },

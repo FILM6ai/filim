@@ -20,10 +20,12 @@ export const SITE_TEXT_FIELDS = [
         title: "Header",
         fields: [
           f("heroEyebrow", "Small line above the title", "AI film studio"),
-          f("heroButton1Text", "Button 1 text", "Present your film"),
-          f("heroButton1Link", "Button 1 link", "/creators"),
-          f("heroButton2Text", "Button 2 text", "Our productions", "text", "Leave empty to hide the button."),
-          f("heroButton2Link", "Button 2 link", "/production"),
+          f("heroWatchText", "Button 1 (white) text", "Watch FILM6"),
+          f("heroWatchLink", "Button 1 (white) link", "/watch"),
+          f("heroButton1Text", "Button 2 text", "Present your film"),
+          f("heroButton1Link", "Button 2 link", "/creators"),
+          f("heroButton2Text", "Button 3 text", "Our productions", "text", "Leave empty to hide the button."),
+          f("heroButton2Link", "Button 3 link", "/production"),
         ],
       },
       {

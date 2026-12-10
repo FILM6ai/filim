@@ -26,6 +26,12 @@ const nextConfig = {
         destination: '/WAIMF/festival',
         permanent: true,
       },
+      // The first FILM6 TV page; Watch replaced it (public 10 Dec).
+      {
+        source: '/film6tv',
+        destination: '/watch',
+        permanent: true,
+      },
     ];
   },
 };
