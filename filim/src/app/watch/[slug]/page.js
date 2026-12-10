@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import Loading from '@/components/faq/Loading';
 import { loadCatalog } from '@/utils/watchCatalog';
@@ -35,7 +35,10 @@ export default function WatchFilmPage() {
   const [bars, setBars] = useState(undefined);
   const playerRef = useRef(null);
   const shareRef = useRef(null);
-  const fullscreen = useFullscreenPlayer();
+  const router = useRouter();
+  // Closing the film (Esc, X, leaving full screen) goes back to Watch
+  // (Francois, 10 Dec: "it's not easy to go back").
+  const fullscreen = useFullscreenPlayer({ onClose: () => router.push('/watch') });
 
   // Close the share menu on a click outside it or on Escape.
   useEffect(() => {

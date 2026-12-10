@@ -125,19 +125,31 @@ const HeroArrow = ({ dir, onClick }) => (
 // then loads inside. Leaving full screen (Esc, the browser's button or the X)
 // closes it. Where a page element cannot go full screen (iPhone), the box
 // simply covers the whole window.
-export const useFullscreenPlayer = () => {
+export const useFullscreenPlayer = ({ onClose } = {}) => {
   const boxRef = useRef(null);
   const [film, setFilm] = useState(null);
+  // Set while a film is open, so closing (X, Esc, leaving full screen - which
+  // fire one after the other) runs onClose once.
+  const openRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const finish = useCallback(() => {
+    setFilm(null);
+    if (!openRef.current) return;
+    openRef.current = false;
+    onCloseRef.current?.();
+  }, []);
 
   const close = useCallback(() => {
-    setFilm(null);
     const fs = document.fullscreenElement || document.webkitFullscreenElement;
     if (fs) (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
-  }, []);
+    finish();
+  }, [finish]);
 
   useEffect(() => {
     const onChange = () => {
-      if (!(document.fullscreenElement || document.webkitFullscreenElement)) setFilm(null);
+      if (!(document.fullscreenElement || document.webkitFullscreenElement)) finish();
     };
     document.addEventListener('fullscreenchange', onChange);
     document.addEventListener('webkitfullscreenchange', onChange);
@@ -145,7 +157,7 @@ export const useFullscreenPlayer = () => {
       document.removeEventListener('fullscreenchange', onChange);
       document.removeEventListener('webkitfullscreenchange', onChange);
     };
-  }, []);
+  }, [finish]);
 
   useEffect(() => {
     if (!film) return undefined;
@@ -161,6 +173,7 @@ export const useFullscreenPlayer = () => {
 
   const open = (f) => {
     if (!f?.player) return;
+    openRef.current = true;
     setFilm(f);
     const el = boxRef.current;
     const request = el && (el.requestFullscreen || el.webkitRequestFullscreen);
