@@ -32,6 +32,7 @@ const FILTERS = [
 ];
 
 const SORTS = [
+  ["order", "Order on Watch"],
   ["newest", "Newest first"],
   ["az", "Title A-Z"],
   ["row", "By row"],
@@ -53,7 +54,7 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [row, setRow] = useState("");
-  const [sort, setSort] = useState("newest");
+  const [sort, setSort] = useState("order");
   const [selected, setSelected] = useState(() => new Set());
   const [busy, setBusy] = useState(false);
   const [bulkRow, setBulkRow] = useState("");
@@ -97,7 +98,8 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
           (Number(a.order) || 0) - (Number(b.order) || 0) ||
           byTitle(a, b),
       );
-    return list; // the API already returns newest first within the panel order
+    if (sort === "newest") return [...list].sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+    return list; // "order": the API already returns the Watch order (order, then newest)
   }, [films, query, filter, row, sort]);
 
   const update = async (ids, patch, message) => {
@@ -108,6 +110,28 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
       await reload();
     } catch (error) {
       toast.error(error?.response?.data?.message || "Could not save", { containerId });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Up/down inside one row: the films of the row are renumbered 10, 20, 30...
+  // in their new order (Watch shows lower numbers first, left to right).
+  const canReorder = Boolean(row) && sort === "order" && filter === "all" && !query.trim();
+  const moveInRow = async (film, dir) => {
+    const list = films.filter((f) => (f.category || "Films").trim() === row);
+    const i = list.findIndex((f) => f._id === film._id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    const next = [...list];
+    [next[i], next[j]] = [next[j], next[i]];
+    const changes = next.map((f, k) => [f, (k + 1) * 10]).filter(([f, o]) => Number(f.order) !== o);
+    setBusy(true);
+    try {
+      await Promise.all(changes.map(([f, o]) => axios.put(`${base}/film/${f._id}`, { order: o })));
+      await reload();
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not save the order", { containerId });
     } finally {
       setBusy(false);
     }
@@ -149,7 +173,14 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <select className="border border-black px-3 py-2 text-black" value={row} onChange={(e) => setRow(e.target.value)}>
+        <select
+          className="border border-black px-3 py-2 text-black"
+          value={row}
+          onChange={(e) => {
+            setRow(e.target.value);
+            if (e.target.value) setSort("order");
+          }}
+        >
           <option value="">All rows</option>
           {rows.map((r) => (
             <option key={r} value={r}>
@@ -173,6 +204,12 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
           </button>
         ))}
       </div>
+
+      <p className="mt-2 text-xs text-gray-500">
+        {canReorder
+          ? "Use the arrows to set the order of the films in this row on Watch: top of the list = first on the left."
+          : "To change the order of the films inside a row, pick the row in the menu above (sorted by \"Order on Watch\", All films, no search): up/down arrows appear."}
+      </p>
 
       {selected.size > 0 && (
         <div className="sticky top-0 z-10 mt-4 flex flex-wrap items-center gap-2 border border-yellow-400 bg-yellow-50 p-3 text-black">
@@ -231,6 +268,7 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
                 <th className="p-2 w-8">
                   <input type="checkbox" checked={allShownSelected} onChange={selectAllShown} aria-label="Select all shown" />
                 </th>
+                {canReorder && <th className="p-2 w-20 text-center">Order</th>}
                 <th className="p-2">Film</th>
                 <th className="p-2">Row</th>
                 <th className="p-2 text-center">On Watch</th>
@@ -239,7 +277,7 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
               </tr>
             </thead>
             <tbody>
-              {shown.map((film) => {
+              {shown.map((film, idx) => {
                 const poster = posterOf(film, settings);
                 const visible = film.published !== false;
                 return (
@@ -247,6 +285,30 @@ const Catalogue = ({ films, settings, base, containerId, onEdit, onDelete, reloa
                     <td className="p-2">
                       <input type="checkbox" checked={selected.has(film._id)} onChange={() => toggleSelect(film._id)} aria-label={`Select ${film.title}`} />
                     </td>
+                    {canReorder && (
+                      <td className="p-2 text-center whitespace-nowrap">
+                        <button
+                          type="button"
+                          aria-label="Move up (more to the left on Watch)"
+                          title="Earlier in the row (more to the left on Watch)"
+                          disabled={busy || idx === 0}
+                          onClick={() => moveInRow(film, -1)}
+                          className="mr-1 h-7 w-7 border border-black text-black disabled:opacity-30"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Move down (more to the right on Watch)"
+                          title="Later in the row (more to the right on Watch)"
+                          disabled={busy || idx === shown.length - 1}
+                          onClick={() => moveInRow(film, 1)}
+                          className="h-7 w-7 border border-black text-black disabled:opacity-30"
+                        >
+                          ↓
+                        </button>
+                      </td>
+                    )}
                     <td className="p-2">
                       <div className="flex items-center gap-3">
                         <div className="h-[45px] w-[80px] shrink-0 overflow-hidden bg-gray-200">
