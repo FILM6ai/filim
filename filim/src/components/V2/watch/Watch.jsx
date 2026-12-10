@@ -200,8 +200,9 @@ export const WatchHero = ({ films }) => {
           {film.by && <p className='mt-4 font-body text-[16px] text-white/70'>by {film.by}</p>}
           {film.synopsis && <p className='mt-4 max-w-[56ch] font-body text-[16px] leading-[1.6] text-white/70 line-clamp-3'>{film.synopsis}</p>}
           <div className='mt-8 flex flex-wrap items-center gap-4'>
+            {/* ?play=1: the film page opens with the player already playing */}
             <Link
-              href={`/watch/${film.slug}`}
+              href={`/watch/${film.slug}?play=1`}
               className='inline-flex items-center gap-3 rounded-full bg-white px-7 py-3.5 font-body text-[14px] font-bold uppercase tracking-[0.14em] text-ink hover:bg-ice'
             >
               <PlayIcon /> Start watching

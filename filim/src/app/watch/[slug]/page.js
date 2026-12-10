@@ -61,7 +61,19 @@ export default function WatchFilmPage() {
     setBars(undefined);
     const t = setTimeout(() => setBars((b) => (b === undefined ? null : b)), 1500);
     window.scrollTo({ top: 0 });
-    return () => clearTimeout(t);
+    // "Start watching" in the Watch header links here with ?play=1: open the
+    // player straight away (the click still counts as the user's gesture, so
+    // the video may start with sound), then drop the flag from the address.
+    let scrollT;
+    if (catalog && new URLSearchParams(window.location.search).get('play') === '1') {
+      setPlaying(true);
+      window.history.replaceState(null, '', window.location.pathname);
+      scrollT = setTimeout(() => playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+    }
+    return () => {
+      clearTimeout(t);
+      clearTimeout(scrollT);
+    };
     // catalog: the cover only mounts once the catalogue has loaded
   }, [slug, Boolean(catalog)]);
 
