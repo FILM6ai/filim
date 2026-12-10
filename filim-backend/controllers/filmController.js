@@ -195,6 +195,7 @@ export const updateFilm = async (req, res) => {
 
     if (body.order !== undefined) set.order = Number(body.order) || 0;
     if (body.featured !== undefined) set.featured = Boolean(body.featured);
+    if (body.featuredOrder !== undefined) set.featuredOrder = Number(body.featuredOrder) || 0;
     if (Array.isArray(body.laurels)) set.laurels = body.laurels.filter(Boolean);
     if (body.published !== undefined) set.published = Boolean(body.published);
 

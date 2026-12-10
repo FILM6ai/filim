@@ -91,7 +91,7 @@ export const loadCatalog = async () => {
     filmsRes.status === 'fulfilled'
       ? allPanel
           .filter((f) => f.published !== false)
-          .map((f) => ({ ...normalise(f, 'film6tv', libraryId, cdnHost), panelFeatured: Boolean(f.featured) }))
+          .map((f) => ({ ...normalise(f, 'film6tv', libraryId, cdnHost), panelFeatured: Boolean(f.featured), featuredOrder: Number(f.featuredOrder) || 0 }))
       : [];
 
   // WAIMF winners: award = laurel, filmmaker = by. The Grand Prix and the first
@@ -204,7 +204,10 @@ export const loadCatalog = async () => {
   // FILM6 TV) and only those, in award order - tick one film and the header
   // shows just that film. Nothing ticked: the top WAIMF winners.
   const byRank = (a, b) => (a.rank ?? 999) - (b.rank ?? 999);
-  const ticked = films.filter((f) => f.panelFeatured).sort(byRank);
+  // The panel's order (arrows in the Featured view) first; films never
+  // ordered there follow, by festival rank.
+  const byFeatured = (a, b) => (a.featuredOrder || 9999) - (b.featuredOrder || 9999) || byRank(a, b);
+  const ticked = films.filter((f) => f.panelFeatured).sort(byFeatured);
   const featured = (ticked.length ? ticked : films.filter((f) => f.featured && !f.inHiddenRow).sort(byRank)).slice(0, 6);
 
   return { films, rows, featured: featured.length ? featured : films.slice(0, 1), settings };

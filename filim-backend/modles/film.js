@@ -53,6 +53,9 @@ const FilmSchema = new mongoose.Schema(
     // Shown full width at the top of the page. More than one may be flagged;
     // the page rotates through them.
     featured: { type: Boolean, default: false },
+    // Position in the Watch header slideshow among featured films (lower
+    // first; 0 = not set). Set with the arrows in the panel's Featured view.
+    featuredOrder: { type: Number, default: 0 },
     // The film's own title artwork, laid over the still. Optional - without one
     // the title is set in type, which is what most films will use.
     titleImage: { type: String, default: "" },
