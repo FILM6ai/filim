@@ -12,9 +12,9 @@ import { useHasSession } from '@/utils/creatorApi';
 // HOME - WATCH - STUDIO - PRODUCTION - FESTIVAL - NEWS. Contact moved to the
 // footer. The button on the right is CREATOR SPACE (Francois, 1 Dec).
 const LINKS = [
-  // Not in the desktop bar (the FILM6 logo is the way home), so WATCH leads
-  // (Francois, 10 Dec); kept in the mobile menu.
-  { name: 'Home', href: '/', mobileOnly: true },
+  // Desktop: a small square house icon (Francois, 10 Dec: the word HOME took
+  // attention from WATCH, but without it you can't tell you are on Home).
+  { name: 'Home', href: '/', icon: true },
   // Watch public since 10 Dec (Francois: "let's put online").
   { name: 'Watch', href: '/watch', glow: true },
   { name: 'Studio', href: '/studio' },
@@ -22,6 +22,15 @@ const LINKS = [
   { name: 'Festival', href: '/WAIMF/festival' },
   { name: 'News', href: '/news', star: true },
 ];
+
+// Boxy house: square body, flat-sided roof, small door.
+const HouseIcon = () => (
+  <svg viewBox='0 0 24 24' className='h-[18px] w-[18px]' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinejoin='round' aria-hidden>
+    <path d='M3.5 10.5 12 4l8.5 6.5' />
+    <path d='M5.5 9v11h13V9' />
+    <path d='M10 20v-5.5h4V20' />
+  </svg>
+);
 
 const isActive = (pathname, href) =>
   href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
@@ -65,16 +74,17 @@ const NavbarV2 = () => {
 
         {/* a little right of centre (Francois, 10 Dec) */}
         <nav className='hidden lg:flex items-center gap-1 lg:ml-10 xl:ml-24' aria-label='Main'>
-          {LINKS.filter((item) => !item.mobileOnly).map((item) => (
+          {LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={`relative rounded-full px-4 py-2 font-body text-[13px] font-medium uppercase tracking-[0.16em] transition-colors ${
+              aria-label={item.icon ? item.name : undefined}
+              className={`relative ${item.icon ? 'mr-1 flex h-9 w-9 items-center justify-center rounded-lg' : 'rounded-full px-4 py-2'} font-body text-[13px] font-medium uppercase tracking-[0.16em] transition-colors ${
                 isActive(pathname, item.href) ? 'text-white bg-white/10' : item.glow ? 'text-white hover:text-white' : 'text-white/70 hover:text-white'
               }`}
               style={item.glow ? { textShadow: '0 0 12px rgba(105,189,233,.55)' } : undefined}
             >
-              {item.name}
+              {item.icon ? <HouseIcon /> : item.name}
               {item.star && (
                 <span aria-hidden className='ml-1 inline-block -translate-y-[3px] text-[10px] text-ice'>
                   ✦
