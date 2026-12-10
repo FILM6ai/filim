@@ -30,6 +30,8 @@ const EMPTY = {
   bunnyVideoId: "",
   featured: false,
   published: true,
+  // Award badge (stored as laurels[0]) - the gold "✦ ..." label on Watch.
+  award: "",
 };
 
 const Films = () => {
@@ -70,7 +72,7 @@ const Films = () => {
 
   const startEdit = (film) => {
     setEditingId(film._id);
-    setDraft({ ...EMPTY, ...film });
+    setDraft({ ...EMPTY, ...film, award: (film.laurels || [])[0] || "" });
     setPosterFile(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -102,7 +104,8 @@ const Films = () => {
       // never passes through the backend's request size limit.
       if (posterFile) poster = await uploadToCloudinary(posterFile);
 
-      const payload = { ...draft, poster };
+      const { award, ...rest } = draft;
+      const payload = { ...rest, poster, laurels: award.trim() ? [award.trim()] : [] };
 
       if (editingId) {
         const { data } = await axios.put(`${base}/film/${editingId}`, payload);
@@ -189,6 +192,15 @@ const Films = () => {
                   className={input}
                   value={draft.category}
                   onChange={(e) => set("category", e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="text-black text-sm">Award badge (optional, e.g. GRAND PRIX, FINALIST, BEST DRAMA)</label>
+                <input
+                  className={input}
+                  placeholder="Empty = the WAIMF award automatically, if it is a WAIMF film"
+                  value={draft.award}
+                  onChange={(e) => set("award", e.target.value)}
                 />
               </div>
               <div>

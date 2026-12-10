@@ -98,7 +98,7 @@ export const loadCatalog = async () => {
   // few awards lead the header until films are featured from the panel.
   const waimf = waimfRes.status === 'fulfilled' ? waimfRes.value.data?.waimf?.[0] : null;
   const winners = (waimf?.filmmakers?.items || [])
-    .filter((w) => w?.film && w?.youtubeUrl && !isHidden(w.film))
+    .filter((w) => w?.film && w?.youtubeUrl)
     .map((w, i) =>
       normalise(
         {
@@ -143,7 +143,8 @@ export const loadCatalog = async () => {
       winners.find((w) => !merged.has(w.id) && (titleKey(w.title) === key || titleKey(w.title).startsWith(key)));
     if (!winner) continue;
     merged.add(winner.id);
-    f.title = winner.title;
+    // The title typed in the panel wins (Francois edits them); the winner only
+    // lends what the film lacks: filmmaker, award, edition.
     f.slug = winner.slug;
     f.by = f.by || winner.by;
     f.laurels = f.laurels.length ? f.laurels : winner.laurels;
@@ -158,7 +159,10 @@ export const loadCatalog = async () => {
   // longer adds its own films; the winners still lend their details to the
   // matching Bunny films above.
   const off = Array.isArray(settings.autoRowsOff) ? settings.autoRowsOff : [];
-  const remainingWinners = off.includes(WINNERS_ROW) ? [] : winners.filter((w) => !merged.has(w.id));
+  // A winner hidden in the panel stays out of the automatic row; it still
+  // lent its award to a visible Bunny copy above (an old hidden duplicate of
+  // a re-uploaded film used to block that - Francois, 10 Dec).
+  const remainingWinners = off.includes(WINNERS_ROW) ? [] : winners.filter((w) => !merged.has(w.id) && !isHidden(w.title));
   const autoOriginals = off.includes(ORIGINALS_ROW) ? [] : originals;
 
   const all = [...panelFilms, ...remainingWinners, ...autoOriginals].filter((f) => f.title && f.player);
