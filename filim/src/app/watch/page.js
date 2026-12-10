@@ -32,7 +32,8 @@ export default function WatchPage() {
           </Container>
         </div>
       )}
-      <div className='pb-10'>
+      {/* pulled up into the bottom fade of the header (Francois: less space) */}
+      <div className='relative z-10 -mt-6 pb-10 sm:-mt-10 lg:-mt-14'>
         {catalog.rows.map(([name, films]) => (
           <FilmRow key={name} title={name} films={films} />
         ))}
