@@ -39,6 +39,9 @@ const ICONS = {
     'M23.5 6.5a3 3 0 0 0-2.1-2.1C19.5 3.9 12 3.9 12 3.9s-7.5 0-9.4.5A3 3 0 0 0 .5 6.5C0 8.4 0 12 0 12s0 3.6.5 5.5a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.5.5-5.5s0-3.6-.5-5.5ZM9.6 15.6V8.4l6.3 3.6Z',
 };
 
+// The bronze of the WAIMF wordmark in the logo artwork.
+const BRONZE = 'linear-gradient(180deg, #F8D2A4 0%, #D9AE82 45%, #B3875F 100%)';
+
 const Social = ({ href, label, path, size = 'h-[17px] w-[17px]' }) => (
   <Link
     href={href || '#'}
@@ -111,17 +114,16 @@ const Navbar = () => {
                 className='object-contain w-10 h-10 lg:w-11 lg:h-11'
               />
             </span>
-            {/* Bronze like the logo's wordmark: classic Roman capitals with
-                the same light-to-deep bronze gradient. */}
+            {/* Bronze like the logo's wordmark (classic Roman capitals, the
+                logo's light-to-deep bronze), with "AI" in white - the two
+                letters the festival is about (Francois, 11 Dec). */}
             <span
-              className='text-[20px] lg:text-[25px] font-semibold tracking-[0.16em] leading-none pt-[3px] bg-clip-text text-transparent'
-              style={{
-                fontFamily: 'var(--font-cinzel), Georgia, serif',
-                backgroundImage: 'linear-gradient(180deg, #F8D2A4 0%, #D9AE82 45%, #B3875F 100%)',
-                filter: 'drop-shadow(0 1px 6px rgba(205,165,124,.25))',
-              }}
+              className='text-[20px] lg:text-[25px] font-semibold tracking-[0.16em] leading-none pt-[3px]'
+              style={{ fontFamily: 'var(--font-cinzel), Georgia, serif', filter: 'drop-shadow(0 1px 6px rgba(205,165,124,.25))' }}
             >
-              WAIMF
+              <span className='bg-clip-text text-transparent' style={{ backgroundImage: BRONZE }}>W</span>
+              <span className='text-white'>AI</span>
+              <span className='bg-clip-text text-transparent' style={{ backgroundImage: BRONZE }}>MF</span>
             </span>
           </Link>
           </div>
