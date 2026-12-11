@@ -23,7 +23,7 @@ const LINKS = [
   { name: 'Edition 2027', link: '/' },
   { name: 'Top Filmmakers', link: '/top-filmmakers' },
   { name: 'Official Selection', link: '/selection' },
-  { name: 'News', link: '/news' },
+  { name: 'News', link: '/news', star: true },
   { name: 'Rules', link: '/rules' },
   // Gallery is reached from its section on the front page only - Francois, 16 Nov.
   { name: 'Contact', link: '/contact' },
@@ -99,19 +99,29 @@ const Navbar = () => {
             onClick={() => setActiveNav('/')}
             className='flex items-center gap-3 relative z-10 flex-shrink-0'
           >
-            <span className='border border-[#C8A24A]/85 p-1 lg:p-[5px] flex'>
+            {/* Emblem cut from the hi-res "WAIMF LOGO 1" artwork (Francois,
+                11 Dec), in its thin bronze frame. */}
+            <span className='border border-[#CDA57C]/70 p-[3px] lg:p-1 flex'>
               <Image
-                src='/waimf-emblem.png'
-                width={104}
-                height={104}
+                src='/waimf-emblem-2.png'
+                width={128}
+                height={128}
                 alt='WAIMF'
                 priority
-                className='object-contain w-9 h-9 lg:w-10 lg:h-10 brightness-110'
+                className='object-contain w-10 h-10 lg:w-11 lg:h-11'
               />
             </span>
-            {/* Gold, except "AI" - the two letters the festival is about. */}
-            <span className='font-serif text-[19px] lg:text-[23px] tracking-[0.22em] leading-none pt-[2px] text-[#C8A24A]'>
-              W<span className='text-white'>AI</span>MF
+            {/* Bronze like the logo's wordmark: classic Roman capitals with
+                the same light-to-deep bronze gradient. */}
+            <span
+              className='text-[20px] lg:text-[25px] font-semibold tracking-[0.16em] leading-none pt-[3px] bg-clip-text text-transparent'
+              style={{
+                fontFamily: 'var(--font-cinzel), Georgia, serif',
+                backgroundImage: 'linear-gradient(180deg, #F8D2A4 0%, #D9AE82 45%, #B3875F 100%)',
+                filter: 'drop-shadow(0 1px 6px rgba(205,165,124,.25))',
+              }}
+            >
+              WAIMF
             </span>
           </Link>
           </div>
@@ -151,6 +161,11 @@ const Navbar = () => {
                   }}
                 >
                   {item.name}
+                  {item.star && (
+                    <span aria-hidden className='ml-1 inline-block -translate-y-[3px] text-[9px] text-[#D9AE82]'>
+                      ✦
+                    </span>
+                  )}
                 </Link>
               ))}
             </div>

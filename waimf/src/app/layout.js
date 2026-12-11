@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Cinzel, Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import Footer from '@/components/Home/Footer';
 import Navbar from '@/components/Home/Navbar';
@@ -51,6 +51,14 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+// Classic Roman capitals like the WAIMF wordmark in the logo artwork; used for
+// the wordmark in the menu bar.
+const cinzel = Cinzel({
+  variable: '--font-cinzel',
+  subsets: ['latin'],
+  weight: ['500', '600'],
+});
+
 export default async function RootLayout({ children }) {
   // The panel's SEO tab wins; WAIMF's own property (sent by Francois on
   // 14 Oct) is the default so the tag is on every page without a panel step.
@@ -88,7 +96,7 @@ export default async function RootLayout({ children }) {
       </head>
       <body
         suppressHydrationWarning
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${cinzel.variable} antialiased`}
       >
         <Navbar />
         {children}
