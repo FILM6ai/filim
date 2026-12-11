@@ -6,6 +6,7 @@ import axios from 'axios';
 import slugify from 'slugify';
 import { API_BASE_URL } from '@/utils/backend';
 import { Container, Eyebrow, Button, SectionTitle, shorten, PlayIcon, ArrowIcon } from './ui';
+import { useFullscreenPlayer } from './watch/Watch';
 import { useSiteText } from './useSiteText';
 
 /* ------------------------------------------------------------- helpers -- */
@@ -60,6 +61,9 @@ export const HeroV2 = ({ hero = {}, featured: fromVideos, onPlay }) => {
   const button2 = t('heroButton2Text', 'Our productions');
   const boxLink = t('featuredLink', fromVideos?.youtubeUrl || '');
   const boxIsVideo = Boolean(embedSrc(boxLink));
+  // Same full-screen player as Watch (Francois, 11 Dec: the old overlay left
+  // the page header showing behind the video).
+  const fullscreen = useFullscreenPlayer();
   const featured =
     t('featuredShow', 'yes') !== 'no'
       ? {
@@ -122,7 +126,7 @@ export const HeroV2 = ({ hero = {}, featured: fromVideos, onPlay }) => {
                 (boxIsVideo ? (
                   <button
                     type='button'
-                    onClick={() => onPlay?.(boxLink)}
+                    onClick={() => fullscreen.open({ slug: 'featured', title: featured.title, player: embedSrc(boxLink) })}
                     className='mt-4 flex w-full items-center justify-between border-t border-white/10 pt-4 font-body text-[15px] text-white hover:text-ice sm:mt-6 sm:pt-5'
                   >
                     {featured.button} <PlayIcon />
@@ -140,6 +144,7 @@ export const HeroV2 = ({ hero = {}, featured: fromVideos, onPlay }) => {
           )}
         </div>
       </Container>
+      {fullscreen.player}
     </section>
   );
 };
