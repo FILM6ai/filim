@@ -38,6 +38,11 @@ const MetaDataSchema = new mongoose.Schema(
       title: { type: String },
       description: { type: String },
     },
+    // FILM6 Watch (film6.ai/watch), edited in Admin > FILM6 TV.
+    watch: {
+      title: { type: String },
+      description: { type: String },
+    },
   },
   { timestamps: true }
 );

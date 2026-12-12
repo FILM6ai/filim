@@ -65,6 +65,11 @@ const FALLBACKS = {
     description:
       'Frequently asked questions about FILM6 and the World AI Movie Festival.',
   },
+  watch: {
+    title: 'FILM6 Watch - AI films to stream',
+    description:
+      'Watch award-winning AI films on FILM6: festival winners, premieres and new films from AI filmmakers.',
+  },
   terms: {
     title: 'FILM6 Terms & Privacy',
     description: 'Terms of use and privacy policy for FILM6.',

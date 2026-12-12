@@ -1,9 +1,10 @@
-// FILM6 Watch, public since 10 Dec (Francois: "let's put online").
-export const metadata = {
-  title: 'FILM6 Watch - AI films to stream',
-  description: 'Watch award-winning AI films on FILM6: festival winners, premieres and new films from AI filmmakers.',
-  alternates: { canonical: '/watch' },
-};
+// FILM6 Watch, public since 10 Dec. Title and description come from the CMS
+// (Admin > FILM6 TV > Watch page - Google & sharing), with a built-in fallback.
+import { pageMetadata } from '@/utils/siteMeta';
+
+export async function generateMetadata() {
+  return pageMetadata('watch', '/watch');
+}
 
 export default function WatchLayout({ children }) {
   return children;
