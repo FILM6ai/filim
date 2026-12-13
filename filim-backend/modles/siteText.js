@@ -136,6 +136,13 @@ export const SITE_TEXT_FIELDS = [
           ),
         ],
       },
+      {
+        title: "Films row (under the steps)",
+        fields: [
+          f("catalogueTitle", "Row title", "Discover the catalogue"),
+          f("catalogueLink", "Link text (to Watch)", "See all on Watch"),
+        ],
+      },
     ],
   },
   {

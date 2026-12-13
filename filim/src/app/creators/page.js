@@ -4,6 +4,10 @@ import { Container, Eyebrow, Button, ArrowIcon } from '@/components/V2/ui';
 import { useSiteText } from '@/components/V2/useSiteText';
 import Loading from '@/components/faq/Loading';
 import { useHasSession } from '@/utils/creatorApi';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { loadCatalog } from '@/utils/watchCatalog';
+import { FilmRow } from '@/components/V2/watch/Watch';
 
 // CREATOR SPACE (FILM6 V2). Where "Present your film" leads: filmmakers
 // present their films to join the FILM6 streaming catalogue. This page
@@ -20,6 +24,19 @@ const STEPS = [
 export default function CreatorsPage() {
   const { t, ready } = useSiteText('creators');
   const loggedIn = useHasSession();
+  // A row of films from the Watch catalogue under the steps (Francois, 13 Dec):
+  // filmmakers see what FILM6 shows before presenting theirs.
+  const [films, setFilms] = useState([]);
+  useEffect(() => {
+    loadCatalog()
+      .then((c) => {
+        const visible = c.films.filter((f) => !f.inHiddenRow);
+        const featured = visible.filter((f) => f.panelFeatured || f.featured);
+        const rest = visible.filter((f) => !(f.panelFeatured || f.featured));
+        setFilms([...featured, ...rest].slice(0, 14));
+      })
+      .catch(() => setFilms([]));
+  }, []);
   if (!ready) return <Loading />;
   const button2 = t('button2Text', 'Log in');
   return (
@@ -71,6 +88,20 @@ export default function CreatorsPage() {
           </div>
         </Container>
       </section>
+
+      {films.length > 0 && (
+        <div className='-mt-10 pb-16'>
+          <FilmRow
+            title={t('catalogueTitle', 'Discover the catalogue')}
+            films={films}
+            action={
+              <Link href='/watch' className='shrink-0 font-body text-[14px] text-ice hover:text-white'>
+                {t('catalogueLink', 'See all on Watch')} →
+              </Link>
+            }
+          />
+        </div>
+      )}
     </main>
   );
 }

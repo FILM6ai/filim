@@ -365,7 +365,7 @@ export const FilmCard = ({ film }) => (
 // A horizontal row: swipe on touch; on larger screens a discreet arrow sits
 // on the edge of the last visible film (and on the first once scrolled), only
 // when there is more to see that way.
-export const FilmRow = ({ title, films }) => {
+export const FilmRow = ({ title, films, action }) => {
   const track = useRef(null);
   const [edges, setEdges] = useState({ left: false, right: false, posterH: 0 });
 
@@ -419,7 +419,10 @@ export const FilmRow = ({ title, films }) => {
   return (
     <section className='py-8 lg:py-10'>
       <Container full>
-        <h2 className='mb-5 font-display text-[24px] font-semibold text-white sm:text-[30px]'>{title}</h2>
+        <div className='mb-5 flex items-end justify-between gap-4'>
+          <h2 className='font-display text-[24px] font-semibold text-white sm:text-[30px]'>{title}</h2>
+          {action}
+        </div>
         <div className='relative'>
           {edges.left && edge(-1)}
           <div ref={track} className='v2-noscrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:gap-5 lg:px-0'>
