@@ -53,8 +53,19 @@ const ProjectCard = ({ project, onChanged }) => {
   const save = async () => {
     setSaving(true);
     try {
-      await axios.patch(`${api}/projects/${project.id}`, { status, message });
-      toast.success("Saved - the creator sees it in their space", { containerId });
+      const { data } = await axios.patch(`${api}/projects/${project.id}`, { status, message });
+      // The creator is emailed when the status or message changed (13 Dec).
+      const mail = data?.emailed;
+      toast.success(
+        mail?.sent
+          ? "Saved - the creator sees it in their space and was emailed"
+          : mail?.reason === "no_key"
+          ? "Saved - the creator sees it in their space (no email yet: Resend not set up)"
+          : mail
+          ? "Saved - the creator sees it in their space (the email could not be sent)"
+          : "Saved - the creator sees it in their space",
+        { containerId },
+      );
       onChanged();
     } catch (e) {
       toast.error(e?.response?.data?.message || "Could not save", { containerId });

@@ -172,6 +172,29 @@ const Advancing = ({
                 name="description"
               />
             </div>
+            <div className="mb-4 mt-4">
+              <h1 className="text-black">BUTTON TEXT</h1>
+              <input
+                type="text"
+                placeholder="Learn more"
+                className="border border-black px-3 py-2 mt-2 outline-0 w-full"
+                value={advance.button || ""}
+                onChange={onChangeHandler}
+                name="button"
+              />
+            </div>
+            <div className="mb-4">
+              <h1 className="text-black">BUTTON LINK</h1>
+              <input
+                type="text"
+                placeholder="/studio or https://..."
+                className="border border-black px-3 py-2 mt-2 outline-0 w-full"
+                value={advance.link || ""}
+                onChange={onChangeHandler}
+                name="link"
+              />
+              <p className="text-sm text-gray-500 mt-1">The button shows under the text on the home page when both the text and the link are filled in.</p>
+            </div>
           </div>
         </form>
       </div>

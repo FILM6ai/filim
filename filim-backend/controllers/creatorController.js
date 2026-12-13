@@ -11,7 +11,7 @@ import Creator from '../modles/creator.js';
 import CreatorFilm, { FILM_STATUSES } from '../modles/creatorFilm.js';
 import { hashPassword, verifyPassword, randomPassword } from '../utils/authTokens.js';
 import { createCreatorToken } from '../utils/creatorTokens.js';
-import { sendTeamEmail } from '../utils/notify.js';
+import { sendTeamEmail, sendCreatorEmail } from '../utils/notify.js';
 import { ADMIN_URL } from './notifyController.js';
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -357,12 +357,15 @@ export const adminListFilms = async (req, res) => {
   }
 };
 
+const FILM_STATUS_LABELS = { under_review: 'Under review', accepted: 'Accepted', not_selected: 'Not selected' };
+
 export const adminUpdateFilm = async (req, res) => {
   try {
     if (!/^[a-f0-9]{24}$/i.test(String(req.params.id))) return res.status(404).json({ success: false, message: 'Film not found.' });
     const doc = await CreatorFilm.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false, message: 'Film not found.' });
     const { status, message } = req.body || {};
+    const before = { status: doc.status, message: doc.message || '' };
     if (status !== undefined) {
       if (!FILM_STATUSES.includes(status)) return res.status(400).json({ success: false, message: 'Unknown status.' });
       if (status !== doc.status) doc.decidedAt = status === 'under_review' ? null : new Date();
@@ -370,7 +373,22 @@ export const adminUpdateFilm = async (req, res) => {
     }
     if (message !== undefined) doc.message = text(message, 1500);
     await doc.save();
-    return res.status(200).json({ success: true, film: publicFilm(doc) });
+    // Tell the filmmaker when the status (or the team's message) changed.
+    let emailed = null;
+    if (doc.status !== before.status || (doc.message || '') !== before.message) {
+      const creator = await Creator.findById(doc.creator).select('email name').lean();
+      const label = FILM_STATUS_LABELS[doc.status] || doc.status;
+      emailed = await sendCreatorEmail({
+        to: creator?.email,
+        name: creator?.name,
+        subject: `FILM6 - your film "${doc.title}": ${label}`,
+        intro: `The status of the film you presented on FILM6, "${doc.title}", has been updated:`,
+        status: label,
+        message: doc.message,
+        link: 'https://www.film6.ai/creators/space',
+      });
+    }
+    return res.status(200).json({ success: true, film: publicFilm(doc), emailed });
   } catch (error) {
     console.error('admin update film:', error);
     return res.status(500).json({ success: false, message: 'Could not save.' });

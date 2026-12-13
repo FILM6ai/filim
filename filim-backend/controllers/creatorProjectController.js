@@ -1,6 +1,7 @@
 // CREATOR SPACE - project funding: creators present a project (synopsis,
 // poster, trailer, budget...) and FILM6 reviews it from the admin.
-import { sendTeamEmail } from '../utils/notify.js';
+import { sendTeamEmail, sendCreatorEmail } from '../utils/notify.js';
+import Creator from '../modles/creator.js';
 import { ADMIN_URL } from './notifyController.js';
 import CreatorProject, {
   PROJECT_STATUSES, PROJECT_FORMATS, PROJECT_STAGES, PROJECT_CURRENCIES, PROJECT_ORIENTATIONS,
@@ -194,11 +195,14 @@ export const adminListProjects = async (req, res) => {
   }
 };
 
+const PROJECT_STATUS_LABELS = { under_review: 'Under review', shortlisted: 'Shortlisted', funded: 'Funded', not_selected: 'Not selected' };
+
 export const adminUpdateProject = async (req, res) => {
   try {
     const doc = isId(req.params.id) ? await CreatorProject.findById(req.params.id) : null;
     if (!doc) return res.status(404).json({ success: false, message: 'Project not found.' });
     const { status, message } = req.body || {};
+    const before = { status: doc.status, message: doc.message || '' };
     if (status !== undefined) {
       if (!PROJECT_STATUSES.includes(status)) return res.status(400).json({ success: false, message: 'Unknown status.' });
       if (status !== doc.status) doc.decidedAt = status === 'under_review' ? null : new Date();
@@ -206,7 +210,21 @@ export const adminUpdateProject = async (req, res) => {
     }
     if (message !== undefined) doc.message = text(message, 1500);
     await doc.save();
-    return res.status(200).json({ success: true, project: publicProject(doc) });
+    let emailed = null;
+    if (doc.status !== before.status || (doc.message || '') !== before.message) {
+      const creator = await Creator.findById(doc.creator).select('email name').lean();
+      const label = PROJECT_STATUS_LABELS[doc.status] || doc.status;
+      emailed = await sendCreatorEmail({
+        to: creator?.email,
+        name: creator?.name,
+        subject: `FILM6 - your project "${doc.title}": ${label}`,
+        intro: `The status of the project you presented for funding on FILM6, "${doc.title}", has been updated:`,
+        status: label,
+        message: doc.message,
+        link: 'https://www.film6.ai/creators/space',
+      });
+    }
+    return res.status(200).json({ success: true, project: publicProject(doc), emailed });
   } catch (error) {
     console.error('admin update project:', error);
     return res.status(500).json({ success: false, message: 'Could not save.' });

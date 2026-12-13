@@ -86,6 +86,8 @@ export const createHomePage = async (req, res) => {
         title: advance1.title,
         title2: advance1.title2,
         description: advance1.description,
+        button: advance1.button,
+        link: advance1.link,
       },
       toplist: {
         alt: topList1.alt,

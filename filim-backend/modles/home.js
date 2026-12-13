@@ -17,6 +17,9 @@ const HomePageSchema = new mongoose.Schema({
     title: { type: String },
     title2: { type: String },
     description: { type: String },
+    // "Learn more" button under the text (Francois, 13 Dec).
+    button: { type: String },
+    link: { type: String },
   },
   toplist: {
     bgImage: [{ type: String }],

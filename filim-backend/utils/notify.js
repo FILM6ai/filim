@@ -62,3 +62,42 @@ export const sendTeamEmail = async (subject, rows, { link, force = false } = {})
     return { sent: false, reason: 'error' };
   }
 };
+
+// Email to ONE filmmaker when the team changes the status of what they
+// presented (Francois, 13 Dec). Same Resend key and sender as the team emails;
+// without a key nothing is sent and the status still shows in their space.
+// Returns { sent, reason }.
+export const sendCreatorEmail = async ({ to, name, subject, intro, status, message, link, linkText }) => {
+  try {
+    const s = await loadSettings();
+    if (!s.key) return { sent: false, reason: 'no_key' };
+    const email = String(to || '').trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) return { sent: false, reason: 'no_recipient' };
+    const html = `
+      <div style="font-family:Arial,sans-serif;max-width:560px;color:#111;line-height:1.55">
+        <p style="margin:0 0 14px">Hello ${esc(name || '')},</p>
+        <p style="margin:0 0 14px">${esc(intro)}</p>
+        ${status ? `<p style="margin:0 0 18px"><span style="display:inline-block;background:#07080C;color:#69BDE9;padding:6px 14px;border-radius:999px;font-weight:bold">${esc(status)}</span></p>` : ''}
+        ${message ? `<div style="border-left:3px solid #69BDE9;padding:8px 14px;margin:0 0 18px;background:#f4f8fb;white-space:pre-line">${esc(message)}</div>` : ''}
+        ${link ? `<p style="margin:22px 0"><a href="${esc(link)}" style="background:#69BDE9;color:#07080C;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:bold">${esc(linkText || 'Open my Creator Space')}</a></p>` : ''}
+        <p style="color:#999;font-size:12px;margin-top:28px">FILM6 Creator Space - you receive this email because you presented your work on film6.ai.</p>
+      </div>`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${s.key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: s.from, to: [email], subject, html }),
+      signal: controller.signal,
+    }).finally(() => clearTimeout(timer));
+    if (!r.ok) {
+      const body = await r.text().catch(() => '');
+      console.error('creator email: Resend answered', r.status, body.slice(0, 300));
+      return { sent: false, reason: `resend_${r.status}` };
+    }
+    return { sent: true };
+  } catch (error) {
+    console.error('creator email failed:', error?.message);
+    return { sent: false, reason: 'error' };
+  }
+};
