@@ -101,10 +101,8 @@ export const HeroV2 = ({ hero = {}, featured: fromVideos, onPlay }) => {
               </p>
             )}
             <div className='mt-9 flex flex-wrap gap-3'>
-              <Button href={t('heroWatchLink', '/watch')}>
-                <PlayIcon /> {t('heroWatchText', 'Watch FILM6')}
-              </Button>
-              <Button href={t('heroButton1Link', '/creators')} variant='secondary'>
+              {/* No "Watch FILM6" button here (Francois, 13 Dec): WATCH is in the menu. */}
+              <Button href={t('heroButton1Link', '/creators')}>
                 {t('heroButton1Text', 'Present your film')} <ArrowIcon />
               </Button>
               {button2 && (
