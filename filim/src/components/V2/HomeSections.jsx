@@ -58,7 +58,9 @@ const isVideoUrl = (url) => /\/video\/upload\/|\.(mp4|webm|mov)(\?|$)/i.test(Str
 export const HeroV2 = ({ hero = {}, featured: fromVideos, onPlay }) => {
   const { t } = useSiteText('home');
   const media = firstOf(hero.bgImage);
-  const button2 = t('heroButton2Text', 'Our productions');
+  // Hidden unless a text is typed in New design texts > Home > Button 2
+  // (Francois, 13 Dec: "Our productions" - good, but not now).
+  const button2 = t('heroButton2Text', '');
   const boxLink = t('featuredLink', fromVideos?.youtubeUrl || '');
   const boxIsVideo = Boolean(embedSrc(boxLink));
   // Same full-screen player as Watch (Francois, 11 Dec: the old overlay left

@@ -22,7 +22,7 @@ export const SITE_TEXT_FIELDS = [
           f("heroEyebrow", "Small line above the title", "AI film studio"),
           f("heroButton1Text", "Button 1 text", "Present your film"),
           f("heroButton1Link", "Button 1 link", "/creators"),
-          f("heroButton2Text", "Button 2 text", "Our productions", "text", "Leave empty to hide the button."),
+          f("heroButton2Text", "Button 2 text", "", "text", "Empty = no second button. Type e.g. \"Our productions\" to show it."),
           f("heroButton2Link", "Button 2 link", "/production"),
         ],
       },
