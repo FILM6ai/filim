@@ -195,8 +195,6 @@ export const adminListProjects = async (req, res) => {
   }
 };
 
-const PROJECT_STATUS_LABELS = { under_review: 'Under review', shortlisted: 'Shortlisted', funded: 'Funded', not_selected: 'Not selected' };
-
 export const adminUpdateProject = async (req, res) => {
   try {
     const doc = isId(req.params.id) ? await CreatorProject.findById(req.params.id) : null;
@@ -213,14 +211,14 @@ export const adminUpdateProject = async (req, res) => {
     let emailed = null;
     if (doc.status !== before.status || (doc.message || '') !== before.message) {
       const creator = await Creator.findById(doc.creator).select('email name').lean();
-      const label = PROJECT_STATUS_LABELS[doc.status] || doc.status;
       emailed = await sendCreatorEmail({
         to: creator?.email,
         name: creator?.name,
-        subject: `FILM6 - your project "${doc.title}": ${label}`,
-        intro: `The status of the project you presented for funding on FILM6, "${doc.title}", has been updated:`,
-        status: label,
-        message: doc.message,
+        subject: `FILM6 - update on your project "${doc.title}"`,
+        intro: `The status of the project you presented for funding on FILM6, "${doc.title}", has been updated. Log in to your Creator Space to see it.`,
+        // Status and message are NOT in the email: the filmmaker logs in to
+        // see them (Francois, 13 Dec - brings them back to the site).
+        linkText: 'See the update in my Creator Space',
         link: 'https://www.film6.ai/creators/space',
       });
     }

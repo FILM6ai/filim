@@ -357,8 +357,6 @@ export const adminListFilms = async (req, res) => {
   }
 };
 
-const FILM_STATUS_LABELS = { under_review: 'Under review', accepted: 'Accepted', not_selected: 'Not selected' };
-
 export const adminUpdateFilm = async (req, res) => {
   try {
     if (!/^[a-f0-9]{24}$/i.test(String(req.params.id))) return res.status(404).json({ success: false, message: 'Film not found.' });
@@ -377,14 +375,14 @@ export const adminUpdateFilm = async (req, res) => {
     let emailed = null;
     if (doc.status !== before.status || (doc.message || '') !== before.message) {
       const creator = await Creator.findById(doc.creator).select('email name').lean();
-      const label = FILM_STATUS_LABELS[doc.status] || doc.status;
       emailed = await sendCreatorEmail({
         to: creator?.email,
         name: creator?.name,
-        subject: `FILM6 - your film "${doc.title}": ${label}`,
-        intro: `The status of the film you presented on FILM6, "${doc.title}", has been updated:`,
-        status: label,
-        message: doc.message,
+        subject: `FILM6 - update on your film "${doc.title}"`,
+        intro: `The status of the film you presented on FILM6, "${doc.title}", has been updated. Log in to your Creator Space to see it.`,
+        // Status and message are NOT in the email: the filmmaker logs in to
+        // see them (Francois, 13 Dec - brings them back to the site).
+        linkText: 'See the update in my Creator Space',
         link: 'https://www.film6.ai/creators/space',
       });
     }
