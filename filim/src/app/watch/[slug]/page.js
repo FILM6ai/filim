@@ -81,9 +81,18 @@ export default function WatchFilmPage() {
     // catalog: the cover only mounts once the catalogue has loaded
   }, [slug, Boolean(catalog)]);
 
+  // Renamed film: an old /watch/<address> goes to the current one.
+  useEffect(() => {
+    if (!catalog || catalog.films.some((f) => f.slug === slug)) return;
+    const moved = catalog.films.find((f) => (f.aliases || []).includes(slug));
+    if (moved) router.replace(`/watch/${moved.slug}`);
+  }, [catalog, slug, router]);
+
   if (!catalog) return <Loading />;
 
   const film = catalog.films.find((f) => f.slug === slug);
+  // An old address (the film was renamed): the effect above redirects.
+  if (!film && catalog.films.some((f) => (f.aliases || []).includes(slug))) return <Loading />;
   if (!film) {
     return (
       <main className='bg-ink text-white min-h-[70vh] pt-40'>

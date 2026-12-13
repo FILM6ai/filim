@@ -172,11 +172,18 @@ export const updateFilm = async (req, res) => {
 
     // Only fields actually present in the request are written. An absent key
     // leaves what is stored alone.
+    // The web address follows the title (Francois, 13 Dec: a renamed film kept
+    // its old /watch/ address because the panel sends the old slug back with
+    // the form). The previous address is kept in oldSlugs so shared links
+    // still work (the site redirects them).
+    const pushOld = [];
     if (body.title !== undefined) {
       set.title = body.title;
-      set.slug = slugify(body.slug || body.title);
-    } else if (body.slug !== undefined) {
-      set.slug = slugify(body.slug);
+      const next = slugify(String(body.title || ""));
+      if (next && next !== existing.slug) {
+        set.slug = next;
+        if (existing.slug) pushOld.push(existing.slug);
+      }
     }
 
     for (const field of [
@@ -234,11 +241,9 @@ export const updateFilm = async (req, res) => {
       }
     }
 
-    const updated = await filmSchema.findByIdAndUpdate(
-      id,
-      { $set: set },
-      { new: true },
-    );
+    const update = { $set: set };
+    if (pushOld.length) update.$addToSet = { oldSlugs: { $each: pushOld } };
+    const updated = await filmSchema.findByIdAndUpdate(id, update, { new: true });
 
     // A published film with nothing to play is a broken tile on the website, so
     // the state is checked after the merge rather than per field.

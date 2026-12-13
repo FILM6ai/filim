@@ -14,6 +14,8 @@ const FilmSchema = new mongoose.Schema(
     title: { type: String, required: true },
     // Used in the URL. Derived from the title when absent - see the controller.
     slug: { type: String, index: true },
+    // Earlier addresses of the film (title changed): /watch/<old> redirects.
+    oldSlugs: [{ type: String }],
     synopsis: { type: String, default: "" },
     director: { type: String, default: "" },
     year: { type: String, default: "" },

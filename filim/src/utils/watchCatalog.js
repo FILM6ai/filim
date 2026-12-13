@@ -91,7 +91,13 @@ export const loadCatalog = async () => {
     filmsRes.status === 'fulfilled'
       ? allPanel
           .filter((f) => f.published !== false)
-          .map((f) => ({ ...normalise(f, 'film6tv', libraryId, cdnHost), panelFeatured: Boolean(f.featured), featuredOrder: Number(f.featuredOrder) || 0 }))
+          .map((f) => {
+            // The address always follows the current title; the stored slug
+            // and earlier ones still lead to the film (the page redirects).
+            const slug = slugOf(f.title) || f.slug;
+            const aliases = [f.slug, ...(Array.isArray(f.oldSlugs) ? f.oldSlugs : [])].filter((x) => x && x !== slug);
+            return { ...normalise({ ...f, slug }, 'film6tv', libraryId, cdnHost), aliases, panelFeatured: Boolean(f.featured), featuredOrder: Number(f.featuredOrder) || 0 };
+          })
       : [];
 
   // WAIMF winners: award = laurel, filmmaker = by. The Grand Prix and the first
@@ -145,7 +151,7 @@ export const loadCatalog = async () => {
     merged.add(winner.id);
     // The title typed in the panel wins (Francois edits them); the winner only
     // lends what the film lacks: filmmaker, award, edition.
-    f.slug = winner.slug;
+    // The panel film keeps its own (title) address.
     f.by = f.by || winner.by;
     f.laurels = f.laurels.length ? f.laurels : winner.laurels;
     f.edition = f.edition || winner.edition;
