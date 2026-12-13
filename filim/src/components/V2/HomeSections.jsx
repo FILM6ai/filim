@@ -376,32 +376,45 @@ const articleTime = (a) => {
   return Number.isFinite(t) ? t : Date.parse(a?.createdAt || '') || 0;
 };
 
-export const NewsV2 = ({ count = 3 }) => {
+// The 3 newest articles. FILM6's own (default) or WAIMF's (Francois, 13 Dec):
+// WAIMF articles come from the WAIMF backend and open on waimf.org in a new tab.
+const WAIMF_NEWS_API = 'https://waimf-backend.vercel.app/api/blog/getblog';
+const WAIMF_SITE = 'https://www.waimf.org';
+
+export const NewsV2 = ({ count = 3, source = 'film6' }) => {
+  const waimf = source === 'waimf';
   const [articles, setArticles] = useState([]);
   useEffect(() => {
     axios
-      .get(`${API_BASE_URL}/blog/getblog`)
+      .get(waimf ? WAIMF_NEWS_API : `${API_BASE_URL}/blog/getblog`)
       .then(({ data }) => setArticles(data?.blogs || []))
       .catch(() => {});
-  }, []);
+  }, [waimf]);
 
   const latest = [...articles].sort((a, b) => articleTime(b) - articleTime(a)).slice(0, count);
   if (!latest.length) return null;
+  const slugOf = (a) => slugify(a.title || '', { lower: true, strict: true });
+  const external = waimf ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 
   return (
     <section className='bg-ink py-10 lg:py-14'>
       <Container>
         <div className='mb-10 flex flex-wrap items-end justify-between gap-6'>
-          <SectionTitle eyebrow='News' title='Latest from FILM6' />
-          <Link href='/news' className='font-body text-[13px] font-semibold uppercase tracking-[0.18em] text-white/70 hover:text-ice'>
-            All articles →
+          <SectionTitle eyebrow={waimf ? 'Festival news' : 'News'} title={waimf ? 'Latest from WAIMF' : 'Latest from FILM6'} />
+          <Link
+            href={waimf ? `${WAIMF_SITE}/news` : '/news'}
+            {...external}
+            className='font-body text-[13px] font-semibold uppercase tracking-[0.18em] text-white/70 hover:text-ice'
+          >
+            {waimf ? 'All on waimf.org →' : 'All articles →'}
           </Link>
         </div>
         <div className='grid gap-6 md:grid-cols-3'>
           {latest.map((a, i) => (
             <Link
               key={a._id || i}
-              href={`/news/${slugify(a.title || '', { lower: true, strict: true })}`}
+              href={waimf ? `${WAIMF_SITE}/news/${slugOf(a)}` : `/news/${slugOf(a)}`}
+              {...external}
               className='group overflow-hidden rounded-[20px] border border-white/10 bg-panel transition-colors hover:border-white/25'
             >
               <div className='aspect-video overflow-hidden bg-black'>

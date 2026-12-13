@@ -50,6 +50,8 @@ export default function Home() {
       <FeatureSplit eyebrow={t('competateEyebrow', 'Festival')} data={home?.competate} reverse />
       <FeatureVideo data={home?.videos2} eyebrow={t('videos2Eyebrow', 'Watch')} />
       <NewsV2 />
+      {/* WAIMF's 3 newest articles, opening on waimf.org (Francois, 13 Dec) */}
+      <NewsV2 source='waimf' />
       <BannerV2 data={home?.runway} />
       {playing && <PlayerOverlay youtubeUrl={playing} onClose={() => setPlaying('')} />}
     </main>
