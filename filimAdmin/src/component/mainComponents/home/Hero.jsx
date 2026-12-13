@@ -652,6 +652,27 @@ const Hero = () => {
         oldAdvanceImage={oldAdvanceImage}
         setOldAdvanceImage={setOldAdvanceImage}
       />
+      {/* Swap the pictures of Section 1 and 2 (no re-upload needed). */}
+      <div className="mt-6 flex flex-wrap items-center gap-3 border border-yellow-400 bg-yellow-50 p-4">
+        <button
+          type="button"
+          onClick={async () => {
+            if (!window.confirm("Swap the pictures of Section 1 and Section 2?")) return;
+            try {
+              const { data } = await axios.put(`${BACKEND_URL}/api/home/swapimages`, { a: "advance", b: "toplist" });
+              setOldAdvanceImage(data?.home?.advance?.bgImage || []);
+              setOldToplistImage(data?.home?.toplist?.bgImage || []);
+              toast.success("Pictures swapped - live on the website");
+            } catch {
+              toast.error("Could not swap the pictures");
+            }
+          }}
+          className="bg-black px-4 py-2 text-white"
+        >
+          ⇅ Swap pictures of Section 1 and Section 2
+        </button>
+        <span className="text-sm text-gray-600">Each section keeps its text; only the pictures change places. Saved straight away.</span>
+      </div>
       <TopListing
         toplist={toplist}
         setToplist={setToplist}

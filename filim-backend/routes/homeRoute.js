@@ -4,6 +4,7 @@ import {
   createHomePage,
   deleteHomeImage,
   updateHomePage,
+  swapHomeImages,
 } from "../controllers/homeController.js";
 import upload from "../middlewere/multer.js";
 import validateFileSize from "../middlewere/validateFileSize.js";
@@ -89,6 +90,7 @@ homeRouter.put(
   updateHomePage,
 );
 homeRouter.delete("/deleteimage/:id", deleteHomeImage);
+homeRouter.put("/swapimages", swapHomeImages);
 
 // The home page's second video block. Its own routes, writing dotted `videos2.*`
 // paths - see videoSectionController.js. The first video block keeps its place in

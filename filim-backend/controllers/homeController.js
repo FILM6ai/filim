@@ -370,3 +370,28 @@ export const deleteHomeImage = async (req, res) => {
     return res.status(500).json({ success: false, message: "Delete failed" });
   }
 };
+
+// Swap the pictures of two home sections (Francois, 13 Dec: texts were swapped
+// between Section 1 and 2 and the pictures had to follow, without re-uploading).
+const SWAPPABLE = ["advance", "toplist", "robot", "competate", "runway"];
+export const swapHomeImages = async (req, res) => {
+  try {
+    const { a, b } = req.body || {};
+    if (!SWAPPABLE.includes(a) || !SWAPPABLE.includes(b) || a === b) {
+      return res.status(400).json({ success: false, message: "Unknown sections" });
+    }
+    const home = await homeSchema.findOne({});
+    if (!home) return res.status(404).json({ success: false, message: "Home page not found" });
+    const imgA = home[a]?.bgImage || [];
+    const imgB = home[b]?.bgImage || [];
+    const updated = await homeSchema.findByIdAndUpdate(
+      home._id,
+      { $set: { [`${a}.bgImage`]: imgB, [`${b}.bgImage`]: imgA } },
+      { new: true },
+    );
+    return res.status(200).json({ success: true, home: updated });
+  } catch (error) {
+    console.error("swap home images:", error);
+    return res.status(500).json({ success: false, message: "Could not swap the pictures" });
+  }
+};
