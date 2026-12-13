@@ -23,6 +23,7 @@ const GALLERY_LINE = 'Photographs from the two days in Marbella.';
 const TABS = [
   { key: 'hero', label: 'Header' },
   { key: 'edition', label: 'Edition' },
+  { key: 'homeVideo', label: 'Home video' },
   { key: 'filmmakers', label: 'Top Filmmakers' },
   { key: 'selection', label: 'Official Selection' },
   { key: 'awards', label: 'Awards' },
@@ -162,6 +163,7 @@ export default function WaimfPage() {
   // Same default as the website: a header video is not zoomed unless set.
   const heroZoomDefault = isVideo(Array.isArray(hero.bgImage) ? hero.bgImage.at(-1) : hero.bgImage) ? 100 : 115;
   const edition = doc.edition || {};
+  const homeVideo = doc.homeVideo || {};
   const filmmakers = doc.filmmakers || {};
   const selection = doc.selection || {};
   const seo = doc.seo || {};
@@ -335,6 +337,24 @@ export default function WaimfPage() {
             onChange={(v) => setField('edition', 'schedule', v)}
           />
           <SaveBar section='edition' />
+        </section>
+      )}
+
+      {tab === 'homeVideo' && (
+        <section>
+          <p className='text-sm text-gray-600 mb-4'>
+            A video player on the front page of waimf.org, just above Top Filmmakers. Leave the link empty and the block is not shown.
+          </p>
+          <Field label='Title' value={homeVideo.title} onChange={(v) => setField('homeVideo', 'title', v)} />
+          <Field
+            label='Bunny link'
+            hint='In Bunny, open the video and copy its "Video play URL" or embed link (player.mediadelivery.net/play/... or iframe.mediadelivery.net/embed/...). A YouTube link also works.'
+            value={homeVideo.url}
+            onChange={(v) => setField('homeVideo', 'url', v)}
+          />
+          <Area label='Short text under the title (optional)' rows={3} value={homeVideo.text}
+            onChange={(v) => setField('homeVideo', 'text', v)} />
+          <SaveBar section='homeVideo' />
         </section>
       )}
 

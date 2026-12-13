@@ -320,6 +320,39 @@ export const Edition = ({ edition }) => {
 // `bare` drops the eyebrow and heading, for a page that already carries its own
 // PageHeader - otherwise /top-filmmakers reads "WINNERS / Top Filmmakers 2026"
 // immediately followed by "WINNERS / ..." again.
+// Front-page video (Francois, 13 Dec): a title and a Bunny or YouTube link,
+// set in the panel (WAIMF > Home video). Renders nothing until a link is saved.
+const homeVideoSrc = (url) => {
+  const link = String(url || '');
+  const b = link.match(/(?:player|iframe)\.mediadelivery\.net\/(?:play|embed)\/(\d+)\/([0-9a-f-]{36})/i);
+  if (b) return `https://iframe.mediadelivery.net/embed/${b[1]}/${b[2]}?autoplay=false&preload=true&responsive=true`;
+  const id = youtubeId(link);
+  return id ? `https://www.youtube.com/embed/${id}?rel=0` : '';
+};
+
+export const HomeVideo = ({ video }) => {
+  const src = homeVideoSrc(video?.url);
+  if (!src) return null;
+  return (
+    <section className='waimf-band pt-10 lg:pt-12 pb-10 lg:pb-12'>
+      <Shell>
+        {video.title && <SectionHead eyebrow='Watch' title={video.title} />}
+        <Intro text={video.text} className={video.title ? '-mt-6 mb-8' : 'mb-8'} />
+        <div className='relative aspect-video w-full overflow-hidden bg-black'>
+          <iframe
+            className='absolute inset-0 h-full w-full'
+            src={src}
+            title={video.title || 'WAIMF'}
+            loading='lazy'
+            allow='accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen'
+            allowFullScreen
+          />
+        </div>
+      </Shell>
+    </section>
+  );
+};
+
 export const Winners = ({ filmmakers, action, bare = false }) => {
   const items = filmmakers?.items || [];
   if (items.length === 0) return null;

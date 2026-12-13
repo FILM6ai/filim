@@ -52,6 +52,7 @@ const SECTIONS = new Set([
   "contact",
   "advance",
   "seo",
+  "homeVideo",
 ]);
 
 export const updateWaimf = async (req, res) => {

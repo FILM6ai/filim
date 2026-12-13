@@ -13,6 +13,7 @@ import {
   Rules,
   Pill,
   LatestNews,
+  HomeVideo,
 } from '@/components/Waimf/Sections';
 import axios from 'axios';
 import { API_BASE_URL } from '@/utils/backend';
@@ -52,6 +53,8 @@ export default function Home() {
           scroll goes text -> pictures -> lists rather than text -> lists
           (Francois, 4 Nov). */}
       <LatestNews articles={articles} count={3} action={<Pill href='/news'>All news</Pill>} />
+      {/* Video player just above Top Filmmakers (Francois, 13 Dec). */}
+      <HomeVideo video={data?.homeVideo} />
       {/* No "All winners" button: the winning films play right here. */}
       <Winners filmmakers={data?.filmmakers} />
       {/* Awards and Jury come before the films - Francois's order. */}

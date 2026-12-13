@@ -235,6 +235,13 @@ const WaimfPageSchema = new mongoose.Schema(
     },
 
     advance: { ...blockFields },
+    // Video player on the front page, above Top Filmmakers (Francois, 13 Dec):
+    // a title and a Bunny (or YouTube) link.
+    homeVideo: {
+      title: { type: String, default: "" },
+      url: { type: String, default: "" },
+      text: { type: String, default: "" },
+    },
     videos: { ...videoSectionFields },
     videos2: { ...videoSectionFields },
   },
