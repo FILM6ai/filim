@@ -1,5 +1,6 @@
 import LegalPage from '@/components/V2/legal/LegalPage';
-import doc from '@/content/legal/privacy.json';
+import fallback from '@/content/legal/privacy.json';
+import getLegalDoc from '@/utils/legalDoc';
 
 export const metadata = {
   title: 'Privacy Policy | FILM6',
@@ -7,6 +8,10 @@ export const metadata = {
   alternates: { canonical: 'https://www.film6.ai/privacy' },
 };
 
-export default function PrivacyPage() {
+// The text is edited in the admin (Pages > Legal pages); see utils/legalDoc.js.
+export const revalidate = 60;
+
+export default async function PrivacyPage() {
+  const doc = await getLegalDoc('privacy', fallback);
   return <LegalPage doc={doc} self='/privacy' eyebrow='Privacy' />;
 }

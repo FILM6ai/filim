@@ -78,7 +78,7 @@ const menuItems = [
         icon: <FaHome size={16} className='mr-2' />,
       },
       {
-        label: 'Terms',
+        label: 'Legal pages',
         link: '/terms',
         icon: <FaHome size={16} className='mr-2' />,
       },

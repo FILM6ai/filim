@@ -1,5 +1,6 @@
 import LegalPage from '@/components/V2/legal/LegalPage';
-import doc from '@/content/legal/copyright.json';
+import fallback from '@/content/legal/copyright.json';
+import getLegalDoc from '@/utils/legalDoc';
 
 export const metadata = {
   title: 'Copyright Policy | FILM6',
@@ -7,6 +8,10 @@ export const metadata = {
   alternates: { canonical: 'https://www.film6.ai/copyright' },
 };
 
-export default function CopyrightPage() {
+// The text is edited in the admin (Pages > Legal pages); see utils/legalDoc.js.
+export const revalidate = 60;
+
+export default async function CopyrightPage() {
+  const doc = await getLegalDoc('copyright', fallback);
   return <LegalPage doc={doc} self='/copyright' eyebrow='Copyright' />;
 }

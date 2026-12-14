@@ -20,6 +20,7 @@ import faqRoute from "./routes/faqRoute.js";
 import siteTextRoute from "./routes/siteTextRoute.js";
 import { creatorRoute, creatorAdminRoute } from "./routes/creatorRoute.js";
 import termRoute from "./routes/termRoute.js";
+import legalRoute from "./routes/legalRoute.js";
 import emailRoute from "./routes/emailRoute.js";
 import registrationRoute from './routes/registrationRoute.js';
 import cloudinaryRoute from './routes/cloudinaryRoute.js';
@@ -111,6 +112,8 @@ app.use("/api/sitetext", siteTextRoute);
 app.use("/api/creator", creatorRoute);
 app.use("/api/creatoradmin", creatorAdminRoute);
 app.use("/api/term", termRoute);
+// Terms / Privacy / Copyright (admin: Pages > Legal pages).
+app.use("/api/legal", legalRoute);
 app.use("/api/", emailRoute);
 app.use('/api', registrationRoute);
 app.use('/api/cloudinary', cloudinaryRoute);
