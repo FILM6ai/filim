@@ -67,6 +67,17 @@ export const getFilms = async (req, res) => {
   }
 };
 
+// FILM6's Bunny Stream library ("FILM6 Watch", 1 Dec 2026). Used whenever the
+// saved setting is empty: on 16 Dec a page save blanked both fields and the
+// whole Watch page went empty. A save can no longer blank them (see
+// updateFilm6Tv) and these keep the films playing in any case. Both values are
+// public (they are in every player and image URL).
+export const BUNNY_DEFAULTS = {
+  libraryId: (process.env.BUNNY_LIBRARY_ID || "827246").trim(),
+  cdnHost: (process.env.BUNNY_CDN_HOST || "vz-b79d4108-f0f.b-cdn.net").trim(),
+};
+const libraryIdOf = (doc) => String(doc?.bunnyLibraryId || "").trim() || BUNNY_DEFAULTS.libraryId;
+
 // A Bunny video as pasted in the panel: the bare id, or any Bunny link that
 // contains it (play / embed URL, CDN playlist...). Returns the id or "".
 const BUNNY_GUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -78,9 +89,9 @@ const bunnyVideoInfo = async (guid) => {
   try {
     const doc = await film6tvSchema.findOne({}).select("+bunnyApiKey").lean();
     const apiKey = process.env.BUNNY_API_KEY || doc?.bunnyApiKey;
-    if (!guid || !apiKey || !doc?.bunnyLibraryId) return {};
+    if (!guid || !apiKey || !libraryIdOf(doc)) return {};
     const r = await fetch(
-      `https://video.bunnycdn.com/library/${encodeURIComponent(doc.bunnyLibraryId)}/videos/${guid}`,
+      `https://video.bunnycdn.com/library/${encodeURIComponent(libraryIdOf(doc))}/videos/${guid}`,
       { headers: { AccessKey: apiKey, accept: "application/json" }, signal: AbortSignal.timeout(8000) },
     );
     if (!r.ok) return {};
@@ -294,7 +305,11 @@ export const getFilm6Tv = async (req, res) => {
 
     // Whether a key is saved, never the key itself.
     const keyed = await film6tvSchema.findById(doc._id).select("+bunnyApiKey").lean();
-    const film6tv = { ...doc.toObject(), hasBunnyKey: Boolean(keyed?.bunnyApiKey || process.env.BUNNY_API_KEY) };
+    const film6tv = {
+      ...doc.toObject(),
+      bunnyLibraryId: libraryIdOf(doc),
+      bunnyCdnHost: String(doc.bunnyCdnHost || "").trim() || BUNNY_DEFAULTS.cdnHost,
+      hasBunnyKey: Boolean(keyed?.bunnyApiKey || process.env.BUNNY_API_KEY) };
     return res.status(200).json({ success: true, film6tv });
   } catch (error) {
     console.error("Error fetching FILM6 TV settings:", error);
@@ -328,10 +343,12 @@ export const updateFilm6Tv = async (req, res) => {
     }
 
     if (body.legalText !== undefined) set.legalText = body.legalText;
-    if (body.bunnyLibraryId !== undefined) {
+    // An empty library ID or CDN host is ignored: emptying them takes every
+    // Bunny film off the site (16 Dec), so they can only be replaced.
+    if (body.bunnyLibraryId !== undefined && String(body.bunnyLibraryId).trim()) {
       set.bunnyLibraryId = String(body.bunnyLibraryId).trim();
     }
-    if (body.bunnyCdnHost !== undefined) {
+    if (body.bunnyCdnHost !== undefined && String(body.bunnyCdnHost).trim()) {
       // Whatever gets pasted ("https://vz-...b-cdn.net/") becomes the bare host.
       set.bunnyCdnHost = String(body.bunnyCdnHost)
         .trim()
@@ -351,7 +368,7 @@ export const updateFilm6Tv = async (req, res) => {
           message: "That is not a Bunny API key (copy it from Bunny > Stream > your library > API). Nothing was saved.",
         });
       }
-      const libraryId = String(body.bunnyLibraryId ?? doc.bunnyLibraryId ?? "").trim();
+      const libraryId = String(body.bunnyLibraryId || "").trim() || libraryIdOf(doc);
       if (libraryId) {
         try {
           const r = await fetch(
@@ -437,7 +454,7 @@ const bunnyMinutes = (seconds) => {
 export const importFromBunny = async (req, res) => {
   try {
     const doc = await film6tvSchema.findOne({}).select("+bunnyApiKey");
-    const libraryId = doc?.bunnyLibraryId;
+    const libraryId = libraryIdOf(doc);
     const apiKey = process.env.BUNNY_API_KEY || doc?.bunnyApiKey;
     if (!libraryId || !apiKey) {
       return res.status(400).json({

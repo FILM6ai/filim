@@ -76,8 +76,10 @@ export const loadCatalog = async () => {
   ]);
 
   const settings = settingsRes.status === 'fulfilled' ? settingsRes.value.data?.film6tv || {} : {};
-  const libraryId = settings.bunnyLibraryId || '';
-  const cdnHost = settings.bunnyCdnHost || '';
+  // FILM6's Bunny library if the setting is empty or the backend is down
+  // (16 Dec: a blank setting emptied the whole page).
+  const libraryId = settings.bunnyLibraryId || '827246';
+  const cdnHost = settings.bunnyCdnHost || (settings.bunnyLibraryId ? '' : 'vz-b79d4108-f0f.b-cdn.net');
 
   const allPanel = filmsRes.status === 'fulfilled' ? filmsRes.value.data?.films || [] : [];
   // Films set to hidden in the panel. A hidden film that is also a WAIMF
