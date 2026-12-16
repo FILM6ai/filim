@@ -24,6 +24,9 @@ const PageSettings = () => {
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState("");
   const [loading, setLoading] = useState(true);
+  // Only a page that loaded its saved values may be saved: saving the empty
+  // form after a failed load blanked the Bunny settings (16 Dec).
+  const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const endpoint = `${BACKEND_URL}/api/film6tv/settings`;
@@ -40,6 +43,7 @@ const PageSettings = () => {
         setBunnyLibraryId(s.bunnyLibraryId || "");
         setBunnyCdnHost(s.bunnyCdnHost || "");
         setHasBunnyKey(Boolean(s.hasBunnyKey));
+        setLoaded(true);
       } catch (error) {
         console.error("Failed to load FILM6 TV settings:", error);
         toast.error("Could not load the page settings", { containerId });
@@ -51,6 +55,10 @@ const PageSettings = () => {
   }, [endpoint]);
 
   const handleSave = async () => {
+    if (!loaded) {
+      toast.error("The saved settings did not load, so saving now would erase them. Reload the page (Cmd+Shift+R) and try again.", { containerId, autoClose: 8000 });
+      return;
+    }
     setSaving(true);
     try {
       await axios.put(endpoint, {
@@ -252,7 +260,7 @@ const PageSettings = () => {
           <button
             type="button"
             onClick={handleSave}
-            disabled={saving}
+            disabled={saving || !loaded}
             className="bg-black text-white px-6 py-2 mt-6 disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save page"}
