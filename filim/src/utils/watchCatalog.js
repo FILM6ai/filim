@@ -114,7 +114,9 @@ export const loadCatalog = async () => {
           youtubeUrl: w.youtubeUrl,
           poster: w.poster || '',
           duration: w.duration || '',
-          laurels: [w.award].filter(Boolean),
+          // Only real awards become a badge: "Official Selection" is not shown
+          // on FILM6 (Francois, 16 Dec). A badge typed in the admin still shows.
+          laurels: [w.award].filter((a) => a && !/official\s*selection/i.test(a)),
           edition: 'WAIMF 2026',
           category: WINNERS_ROW,
           featured: i < 5,
