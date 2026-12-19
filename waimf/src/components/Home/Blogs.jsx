@@ -92,7 +92,7 @@ const Blogs = () => {
                           </span>
                         </div>
                       </div>
-                      <h3 className='lg:text-2xl md:text-xl text-2xl font-bold text-black mb-3'>
+                      <h3 title={article.title} className='lg:text-2xl md:text-xl text-2xl font-bold text-black mb-3 line-clamp-3'>
                         {article.title}
                       </h3>
                       <button className=' mb-8 mt-2 text-[#737373] hover:text-buttonColor transition-colors'>

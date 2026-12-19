@@ -782,7 +782,7 @@ export const LatestNews = ({ articles, action, count = 3, skip = 0, eyebrow = 'L
                     {article.date}
                   </div>
                 )}
-                <h3 className='font-serif text-[20px] leading-[1.3] group-hover:underline underline-offset-4'>
+                <h3 title={article.title} className='font-serif text-[20px] leading-[1.3] group-hover:underline underline-offset-4 line-clamp-3'>
                   {article.title}
                 </h3>
                 <span className='inline-block mt-4 text-[11.5px] tracking-[0.17em] uppercase text-neutral-500'>
