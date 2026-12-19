@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { cdn, portrait, tile, videoSources } from '@/utils/image';
 import slugify from 'slugify';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // The building blocks of waimf.org, in one file because they share a single
 // visual language and are meaningless apart. Each one takes its content as
@@ -322,31 +322,77 @@ export const Edition = ({ edition }) => {
 // immediately followed by "WINNERS / ..." again.
 // Front-page video (Francois, 13 Dec): a title and a Bunny or YouTube link,
 // set in the panel (WAIMF > Home video). Renders nothing until a link is saved.
-const homeVideoSrc = (url) => {
+const homeVideoSrc = (url, autoplay = false) => {
   const link = String(url || '');
   const b = link.match(/(?:player|iframe)\.mediadelivery\.net\/(?:play|embed)\/(\d+)\/([0-9a-f-]{36})/i);
-  if (b) return `https://iframe.mediadelivery.net/embed/${b[1]}/${b[2]}?autoplay=false&preload=true&responsive=true`;
+  if (b) return `https://iframe.mediadelivery.net/embed/${b[1]}/${b[2]}?autoplay=${autoplay}&preload=true&responsive=true`;
   const id = youtubeId(link);
-  return id ? `https://www.youtube.com/embed/${id}?rel=0` : '';
+  return id ? `https://www.youtube.com/embed/${id}?rel=0${autoplay ? '&autoplay=1' : ''}` : '';
 };
 
+// Play opens the video full screen (Francois, 19 Dec): until then a clear
+// layer over the player catches the click, puts the box full screen and
+// reloads the player with autoplay. Leaving full screen (Esc, the player's own
+// button) stops it and brings back the preview. Phones that cannot put a box
+// full screen (iPhone) simply play it in place.
 export const HomeVideo = ({ video }) => {
-  const src = homeVideoSrc(video?.url);
+  const boxRef = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const src = homeVideoSrc(video?.url, playing);
+
+  useEffect(() => {
+    const onChange = () => {
+      const fs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fs) setPlaying(false);
+    };
+    document.addEventListener('fullscreenchange', onChange);
+    document.addEventListener('webkitfullscreenchange', onChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange);
+      document.removeEventListener('webkitfullscreenchange', onChange);
+    };
+  }, []);
+
   if (!src) return null;
+
+  const play = () => {
+    const el = boxRef.current;
+    const req = el && (el.requestFullscreen || el.webkitRequestFullscreen);
+    // Must run inside the click, or the browser refuses full screen.
+    if (req) {
+      try {
+        const r = req.call(el);
+        if (r && r.catch) r.catch(() => {});
+      } catch {
+        // no full screen here: play in place
+      }
+    }
+    setPlaying(true);
+  };
+
   return (
     <section className='waimf-band pt-6 lg:pt-7 pb-6 lg:pb-7'>
       <Shell>
         {video.title && <SectionHead eyebrow='Watch' title={video.title} />}
         <Intro text={video.text} className={video.title ? '-mt-6 mb-8' : 'mb-8'} />
-        <div className='relative aspect-video w-full overflow-hidden bg-black'>
+        <div ref={boxRef} className='relative aspect-video w-full overflow-hidden bg-black'>
           <iframe
+            key={playing ? 'play' : 'preview'}
             className='absolute inset-0 h-full w-full'
             src={src}
             title={video.title || 'WAIMF'}
-            loading='lazy'
+            loading={playing ? 'eager' : 'lazy'}
             allow='accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen'
             allowFullScreen
           />
+          {!playing && (
+            <button
+              type='button'
+              onClick={play}
+              aria-label={`Play ${video.title || 'the video'} full screen`}
+              className='absolute inset-0 z-10 h-full w-full cursor-pointer bg-transparent'
+            />
+          )}
         </div>
       </Shell>
     </section>
