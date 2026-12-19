@@ -50,7 +50,7 @@ export const Shell = ({ children, className = '' }) => (
 );
 
 export const SectionHead = ({ eyebrow, title, sub, action }) => (
-  <div className='flex flex-col md:flex-row md:justify-between md:items-end gap-8 mb-12'>
+  <div className='flex flex-col md:flex-row md:justify-between md:items-end gap-5 mb-7'>
     <div className='max-w-[62ch]'>
       {showEyebrow(eyebrow, title) && (
         <div
@@ -273,7 +273,7 @@ export const Edition = ({ edition }) => {
   if (!edition?.description && !edition?.schedule?.length) return null;
 
   return (
-    <section className='waimf-band pt-10 lg:pt-14 pb-10 lg:pb-12'>
+    <section className='waimf-band pt-7 lg:pt-8 pb-6 lg:pb-7'>
       {/* Less space above than other sections: this one sits straight under
           the hero, whose own bottom padding already separates them. Francois:
           "reduce the space between header and the start of first section". */}
@@ -334,7 +334,7 @@ export const HomeVideo = ({ video }) => {
   const src = homeVideoSrc(video?.url);
   if (!src) return null;
   return (
-    <section className='waimf-band pt-10 lg:pt-12 pb-10 lg:pb-12'>
+    <section className='waimf-band pt-6 lg:pt-7 pb-6 lg:pb-7'>
       <Shell>
         {video.title && <SectionHead eyebrow='Watch' title={video.title} />}
         <Intro text={video.text} className={video.title ? '-mt-6 mb-8' : 'mb-8'} />
@@ -360,7 +360,7 @@ export const Winners = ({ filmmakers, action, bare = false }) => {
   // Same look as the Festival Awards list - white, the same rows and type,
   // no numbers - Francois, 4 Nov (it was a dark band before).
   return (
-    <section className={`waimf-band pb-10 lg:pb-12 ${bare ? 'pt-10 lg:pt-14' : 'pt-10 lg:pt-12'}`}>
+    <section className={`waimf-band pb-6 lg:pb-7 ${bare ? 'pt-7 lg:pt-8' : 'pt-6 lg:pt-7'}`}>
       <Shell>
         {!bare && (
           <SectionHead
@@ -371,7 +371,7 @@ export const Winners = ({ filmmakers, action, bare = false }) => {
           />
         )}
 
-        <Intro text={filmmakers.intro} className={bare ? 'mb-10' : '-mt-6 mb-10'} />
+        <Intro text={filmmakers.intro} className={bare ? 'mb-10' : '-mt-4 mb-8'} />
         <ul className='grid md:grid-cols-2 gap-x-[70px]'>
           {items.map((row, i) => (
             <li
@@ -621,7 +621,7 @@ export const Selection = ({ selection, action, bare = false, finalistsOnly = fal
   if (finalistsOnly && finalists.length === 0) return null;
 
   return (
-    <section className='waimf-band py-10 lg:py-12'>
+    <section className='waimf-band py-6 lg:py-7'>
       <Shell>
         {!bare && (
           <SectionHead
@@ -651,7 +651,7 @@ export const Awards = ({ awards }) => {
   if (cards.length === 0) return null;
 
   return (
-    <section className='waimf-band py-10 lg:py-12'>
+    <section className='waimf-band py-6 lg:py-7'>
       <Shell>
         <SectionHead
           eyebrow='Awards'
@@ -710,7 +710,7 @@ export const LatestNews = ({ articles, action, count = 3, skip = 0, eyebrow = 'L
   if (latest.length === 0) return null;
 
   return (
-    <section className='waimf-band py-10 lg:py-12 bg-neutral-50'>
+    <section className='waimf-band py-6 lg:py-7 bg-neutral-50'>
       <Shell>
         <SectionHead eyebrow={eyebrow} title={title} action={action} />
         <div className='grid md:grid-cols-3 gap-8 lg:gap-[34px]'>
@@ -756,7 +756,7 @@ export const Jury = ({ jurors, action }) => {
   if (items.length === 0) return null;
 
   return (
-    <section className='waimf-band py-10 lg:py-12'>
+    <section className='waimf-band py-6 lg:py-7'>
       <Shell>
         <SectionHead
           eyebrow='The jury'
@@ -764,7 +764,7 @@ export const Jury = ({ jurors, action }) => {
           sub='Producers, directors, distributors and AI artists who judged the 2026 selection.'
           action={action}
         />
-        <Intro text={jurors.intro} className='-mt-6 mb-10' />
+        <Intro text={jurors.intro} className='-mt-4 mb-8' />
         <div className='grid grid-cols-2 lg:grid-cols-4 gap-7 lg:gap-[34px]'>
           {items.map((juror, i) => (
             <figure key={i}>
@@ -801,7 +801,7 @@ export const Gallery = ({ gallery, action, placeholders = 0, bare = false }) => 
   if (images.length === 0 && placeholders === 0) return null;
 
   return (
-    <section className='waimf-band py-10 lg:py-12'>
+    <section className='waimf-band py-6 lg:py-7'>
       <Shell>
         {!bare && (
           <SectionHead
@@ -815,7 +815,7 @@ export const Gallery = ({ gallery, action, placeholders = 0, bare = false }) => 
           action={action}
         />
         )}
-        <Intro text={gallery?.intro} className={bare ? 'mb-10' : '-mt-6 mb-10'} />
+        <Intro text={gallery?.intro} className={bare ? 'mb-10' : '-mt-4 mb-8'} />
         <div className='grid grid-cols-2 lg:grid-cols-4 gap-3.5'>
           {images.length > 0
             ? images.map((src, i) => (
@@ -849,7 +849,7 @@ export const Rules = ({ rules, limit, bare = false }) => {
   const shown = limit ? items.slice(0, limit) : items;
 
   return (
-    <section className='waimf-band py-10 lg:py-12'>
+    <section className='waimf-band py-6 lg:py-7'>
       <Shell>
         {!bare && (
           <SectionHead
