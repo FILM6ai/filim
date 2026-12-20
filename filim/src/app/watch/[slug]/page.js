@@ -172,7 +172,7 @@ export default function WatchFilmPage() {
                 ))}
               </div>
             )}
-            <h1 className='mt-5 font-display text-[36px] font-semibold uppercase leading-[1] tracking-[0.03em] sm:text-[54px] lg:text-[66px]'>{film.title}</h1>
+            <h1 className='mt-5 font-display text-[28px] font-semibold uppercase leading-[1.05] tracking-[0.03em] sm:text-[40px] lg:text-[50px]'>{film.title}</h1>
             {film.by && (
             <p className='mt-4 font-body text-[16px] text-white/60'>
               by <span className='font-semibold text-[#E5C46B]'>{film.by}</span>

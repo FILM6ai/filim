@@ -291,14 +291,14 @@ export const WatchHero = ({ films }) => {
         }}
       />
       <Container full className='relative flex h-full flex-col justify-end pb-16 lg:pb-20'>
-        <div key={film.id} className='v2-fadeup max-w-[720px]'>
+        <div key={film.id} className='v2-fadeup max-w-[920px]'>
           {film.laurels[0] && (
             <Laurel>
               {film.laurels[0]}
               {film.edition ? ` · ${film.edition}` : ''}
             </Laurel>
           )}
-          <h1 className='mt-5 font-display text-[38px] font-semibold uppercase leading-[0.98] tracking-[0.04em] text-white sm:text-[56px] lg:text-[72px]'>
+          <h1 className='mt-5 font-display text-[28px] font-semibold uppercase leading-[1.05] tracking-[0.03em] text-white line-clamp-3 sm:text-[40px] lg:text-[50px]'>
             {film.title}
           </h1>
           {film.by && (
