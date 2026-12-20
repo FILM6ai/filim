@@ -17,7 +17,7 @@ import { FilmRow } from '@/components/V2/watch/Watch';
 const STEPS = [
   ['01', 'Create your profile', 'Photo, short bio and your links: your page as a creator on FILM6.'],
   ['02', 'Present your film', 'Title, duration, logline and a link to watch it. That is all we need to review it.'],
-  ['03', 'Follow the status', 'Under review, accepted or not selected: you always see where your film stands.'],
+  ['03', 'Follow the status', 'Under review, pre-selected or not selected: you always see where your film stands.'],
   ['04', 'Opportunities', 'Submit your work to open calls: WAIMF entries, AI credits, gigs and cash prizes.'],
 ];
 

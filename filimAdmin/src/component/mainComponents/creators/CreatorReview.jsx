@@ -14,7 +14,8 @@ import NotifySettings from "./NotifySettings";
 
 const STATUSES = [
   ["under_review", "Under review"],
-  ["accepted", "Accepted"],
+  // Stored as "accepted"; shown as Pre-selected (Francois, 20 Dec).
+  ["accepted", "Pre-selected"],
   ["not_selected", "Not selected"],
 ];
 const STATUS_LABEL = Object.fromEntries(STATUSES);

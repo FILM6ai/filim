@@ -122,7 +122,7 @@ export const SITE_TEXT_FIELDS = [
           f(
             "step3Text",
             "Step 3 text",
-            "Under review, accepted or not selected: you always see where your film stands.",
+            "Under review, pre-selected or not selected: you always see where your film stands.",
             "textarea",
           ),
           f("step4Title", "Step 4 title", "Opportunities"),
