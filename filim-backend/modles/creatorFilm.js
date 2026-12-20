@@ -2,7 +2,9 @@ import mongoose from 'mongoose';
 
 // A film presented through the Creator Space ("Present your film"), reviewed
 // by FILM6 for the streaming catalogue.
-export const FILM_STATUSES = ['under_review', 'accepted', 'not_selected'];
+// 'preselected' since 20 Dec 2026 (Francois). 'accepted' stays for the films
+// that were already accepted before; new decisions use Pre-selected.
+export const FILM_STATUSES = ['under_review', 'preselected', 'accepted', 'not_selected'];
 
 const CreatorFilmSchema = new mongoose.Schema(
   {

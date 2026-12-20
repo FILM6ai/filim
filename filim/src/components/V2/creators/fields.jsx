@@ -36,8 +36,9 @@ export const SubmitButton = ({ busy, children, className = '' }) => (
 
 export const STATUS = {
   under_review: { label: 'Under review', className: 'border-amber-300/30 bg-amber-300/10 text-amber-200' },
-  // Stored as "accepted"; shown as Pre-selected (Francois, 20 Dec).
-  accepted: { label: 'Pre-selected', className: 'border-emerald-300/30 bg-emerald-300/10 text-emerald-200' },
+  // Pre-selected is the status for films from 20 Dec 2026; earlier films keep Accepted.
+  preselected: { label: 'Pre-selected', className: 'border-emerald-300/30 bg-emerald-300/10 text-emerald-200' },
+  accepted: { label: 'Accepted', className: 'border-emerald-300/30 bg-emerald-300/10 text-emerald-200' },
   not_selected: { label: 'Not selected', className: 'border-white/15 bg-white/5 text-white/60' },
 };
 

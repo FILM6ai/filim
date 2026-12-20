@@ -14,13 +14,16 @@ import NotifySettings from "./NotifySettings";
 
 const STATUSES = [
   ["under_review", "Under review"],
-  // Stored as "accepted"; shown as Pre-selected (Francois, 20 Dec).
-  ["accepted", "Pre-selected"],
+  // Pre-selected replaces Accepted for films from 20 Dec 2026 (Francois);
+  // films accepted before keep "Accepted", which is only offered for them.
+  ["preselected", "Pre-selected"],
+  ["accepted", "Accepted"],
   ["not_selected", "Not selected"],
 ];
 const STATUS_LABEL = Object.fromEntries(STATUSES);
 const STATUS_COLOR = {
   under_review: "bg-yellow-100 text-yellow-800",
+  preselected: "bg-green-100 text-green-800",
   accepted: "bg-green-100 text-green-800",
   not_selected: "bg-gray-200 text-gray-700",
 };
@@ -111,7 +114,7 @@ const FilmCard = ({ film, onSaved, onDeleted }) => {
         <div>
           <label className="text-sm text-black font-medium">Status</label>
           <select className={input} value={status} onChange={(e) => setStatus(e.target.value)}>
-            {STATUSES.map(([v, l]) => (
+            {STATUSES.filter(([v]) => v !== "accepted" || film.status === "accepted").map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
               </option>
@@ -281,7 +284,7 @@ const CreatorReview = () => {
       ) : (
         <>
           <div className="mt-5 flex flex-wrap gap-2">
-            {[...STATUSES, ["", "All"]].map(([v, l]) => (
+            {[...STATUSES.filter(([v]) => v !== "accepted" || data?.counts?.accepted > 0 || filter === "accepted"), ["", "All"]].map(([v, l]) => (
               <button key={v || "all"} type="button" className={tab(filter === v)} onClick={() => setFilter(v)}>
                 {l}
                 {v && data?.counts ? ` (${data.counts[v] ?? 0})` : ""}
