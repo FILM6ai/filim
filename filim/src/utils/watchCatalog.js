@@ -222,7 +222,7 @@ export const loadCatalog = async () => {
   // ordered there follow, by festival rank.
   const byFeatured = (a, b) => (a.featuredOrder || 9999) - (b.featuredOrder || 9999) || byRank(a, b);
   const ticked = films.filter((f) => f.panelFeatured).sort(byFeatured);
-  const featured = (ticked.length ? ticked : films.filter((f) => f.featured && !f.inHiddenRow).sort(byRank)).slice(0, 6);
+  const featured = (ticked.length ? ticked : films.filter((f) => f.featured && !f.inHiddenRow).sort(byRank)).slice(0, 8);
 
   return { films, rows, featured: featured.length ? featured : films.slice(0, 1), settings };
 };
